@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f4e79">
+<title>Seyahat Takip</title>
+<style>
+:root{--pri:#1f4e79;--pri2:#2e75b6;--yel:#ffd93b;--grn:#92d050;--grnl:#dff0cf;--blu:#a9cdf0;--bg:#f2f4f7;--card:#fff;--txt:#1c2430;--mut:#6b7684;--red:#c0392b;--ok:#1e8449;--line:#e3e7ed}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;background:var(--bg);color:var(--txt);font-size:15px;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between}
+header .t{font-size:18px;font-weight:700}
+header .s{font-size:12px;opacity:.8}
+main{padding:2px 0 10px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border:0;padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mut);font-size:11px;font-family:inherit}
+nav button .i{font-size:21px;line-height:1;filter:grayscale(1);opacity:.75}
+nav button.on{color:var(--pri);font-weight:700}
+nav button.on .i{filter:none;opacity:1}
+.card{background:var(--card);border-radius:14px;margin:12px;padding:14px;box-shadow:0 1px 3px rgba(20,30,50,.08)}
+.card h3{margin:0 0 10px;font-size:15px;color:var(--pri)}
+.mut{color:var(--mut);font-size:13px}
+.big{font-size:30px;font-weight:800;letter-spacing:-.5px}
+.mid{font-size:20px;font-weight:700}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{display:block;width:100%;padding:13px 12px;border-radius:12px;border:0;background:var(--pri);color:#fff;font:600 15px/1.2 inherit;font-family:inherit;margin-top:8px;text-align:center}
+.btn.sec{background:#e6eef8;color:var(--pri)}
+.btn.ghost{background:#fff;color:var(--pri);border:1px solid #c9d6e6}
+.btn.warn{background:#fdecea;color:var(--red)}
+.btn.ok{background:var(--ok)}
+.btn:active{transform:scale(.98)}
+.monthnav{display:flex;align-items:center;justify-content:space-between;margin:12px 12px 0;background:#fff;border-radius:14px;padding:6px;box-shadow:0 1px 3px rgba(20,30,50,.08)}
+.monthnav button{width:44px;height:40px;border:0;border-radius:10px;background:#eef3f9;color:var(--pri);font-size:22px;font-weight:700}
+.monthnav b{font-size:17px}
+.chips{display:flex;gap:6px;margin:10px 12px 0;overflow-x:auto}
+.chip{flex:1;white-space:nowrap;padding:9px 10px;border-radius:20px;border:1px solid #c9d6e6;background:#fff;color:var(--pri);font:600 13px inherit;font-family:inherit}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.hint{margin:6px 14px 0;font-size:12px;color:var(--mut)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 10px 0}
+.cal .h{text-align:center;font-size:11px;font-weight:700;color:var(--mut);padding:4px 0}
+.d{position:relative;min-height:54px;border-radius:10px;background:#fff;border:1px solid var(--line);padding:4px 4px 3px;overflow:hidden;user-select:none}
+.d.x{background:transparent;border:0}
+.d .n{font-weight:700;font-size:15px}
+.d.we .n{color:#a3473a}
+.d .nt{font-size:9px;line-height:1.1;color:#333;margin-top:2px;max-height:20px;overflow:hidden;word-break:break-word}
+.d.hol{background:var(--grnl);border-color:#b7dc95}
+.d.half{background:#f0f8e8}
+.d.iz{background:#dcebfa;border-color:var(--blu)}
+.d.tr{background:var(--yel);border-color:#e7bf00}
+.d.tr.hol::after,.d.tr.iz::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px}
+.d.tr.hol::after{background:var(--grn)}
+.d.tr.iz::after{background:#5b9bd5}
+.d.today{outline:2.5px solid var(--pri);outline-offset:-1px}
+.d .tag{position:absolute;right:4px;top:4px;font-size:9px;font-weight:700;color:#2f6b12}
+.d.iz .tag{color:#1f4e79}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin:8px 14px 0;font-size:12px;color:var(--mut)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.stat{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.stat:last-child{border-bottom:0}
+.stat input{width:110px;text-align:right}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #cdd6e1;font:16px inherit;font-family:inherit;background:#fff;color:var(--txt)}
+textarea{min-height:70px}
+label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:10px 0 4px}
+.exp{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.exp:last-child{border-bottom:0}
+.exp .dt{width:44px;text-align:center;flex:none}
+.exp .dt b{display:block;font-size:18px}
+.exp .dt span{font-size:11px;color:var(--mut)}
+.exp .mi{flex:1;min-width:0}
+.exp .mi .u{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exp .mi .f{font-size:12px;color:var(--mut)}
+.exp .am{text-align:right;font-weight:700;white-space:nowrap}
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:9px;margin-top:3px}
+.b-k{background:#e6eef8;color:var(--pri)}
+.b-t{background:#fff3cd;color:#8a6d00}
+.b-g{background:#e3f4e8;color:var(--ok)}
+.status{border-radius:16px;padding:18px;color:#fff;margin:12px}
+.status.al{background:linear-gradient(135deg,#1e8449,#27ae60)}
+.status.bo{background:linear-gradient(135deg,#b9770e,#e67e22)}
+.status.ze{background:linear-gradient(135deg,#566573,#7f8c8d)}
+.status .lbl{font-size:13px;font-weight:700;letter-spacing:1px;opacity:.9}
+.status .big{margin:4px 0}
+.status p{margin:6px 0 0;font-size:14px;line-height:1.4;opacity:.95}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl td{padding:7px 0;border-bottom:1px solid var(--line)}
+.tbl td:last-child{text-align:right;font-weight:600;white-space:nowrap}
+.tbl tr.tot td{border-top:2px solid var(--txt);border-bottom:0;font-weight:800}
+.mv{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.mv .a{text-align:right;white-space:nowrap}
+.mv .a small{display:block;color:var(--mut);font-size:11px}
+.pos{color:var(--ok)}.neg{color:var(--red)}
+.fab{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--pri);color:#fff;font-size:30px;box-shadow:0 4px 12px rgba(31,78,121,.4);z-index:4}
+.sheet{position:fixed;inset:0;z-index:20;display:none}
+.sheet.open{display:block}
+.sheet .bg{position:absolute;inset:0;background:rgba(10,20,35,.45)}
+.sheet .body{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;max-height:90vh;overflow:auto;padding:8px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet .grab{width:42px;height:5px;border-radius:3px;background:#cfd6df;margin:4px auto 8px}
+.sheet h2{font-size:18px;margin:4px 0 6px;color:var(--pri)}
+.upd{position:sticky;top:0;z-index:7;background:#fff3cd;color:#5c4400;padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:14px;border-bottom:1px solid #f0d88a}
+.upd b{flex:1}.upd button{border:0;border-radius:10px;background:var(--pri);color:#fff;font:600 14px inherit;font-family:inherit;padding:9px 12px}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1c2430;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+.bars{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:90px;margin-top:6px}
+.bars div{background:#ffe680;border-radius:4px 4px 0 0;position:relative;min-height:2px}
+.bars div.cur{background:var(--yel);outline:2px solid #e7bf00}
+.bars div span{position:absolute;top:-15px;left:0;right:0;text-align:center;font-size:10px;font-weight:700}
+.blab{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;font-size:10px;color:var(--mut);text-align:center;margin-top:3px}
+.tog{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-weight:600}
+.tog input{width:24px;height:24px}
+.empty{text-align:center;color:var(--mut);padding:18px 0}
+.catchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.catchips span{background:#f1f4f8;border-radius:8px;padding:5px 8px;font-size:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{padding:11px 6px;border-radius:10px;border:1px solid #c9d6e6;background:#fff;color:var(--pri);font:600 13px inherit;font-family:inherit}
+.seg button.on{background:var(--pri);color:#fff}
+</style>
+</head>
+<body>
+<header><div><div class="t" id="hTitle">Seyahat Takip</div><div class="s" id="hSub"></div></div></header>
+<div id="updBar"></div>
+<main id="view"></main>
+<nav id="nav">
+  <button data-act="tab" data-tab="home"><span class="i">🏠</span>Özet</button>
+  <button data-act="tab" data-tab="cal"><span class="i">📅</span>Takvim</button>
+  <button data-act="tab" data-tab="exp"><span class="i">🧾</span>Masraf</button>
+  <button data-act="tab" data-tab="bal"><span class="i">⚖️</span>Bakiye</button>
+  <button data-act="tab" data-tab="set"><span class="i">⚙️</span>Ayarlar</button>
+</nav>
+<div class="sheet" id="sheet"><div class="bg" data-act="closeSheet"></div><div class="body" id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept=".json,application/json,text/plain,*/*" style="display:none">
+
+<script>!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define.amd?define(f):(typeof self!='undefined'?self:this).fflate=f()}(function(){var _e={};"use strict";_e.deflate=xt,_e.deflateSync=zt,_e.inflate=St,_e.inflateSync=At,_e.gzip=Tt,_e.compress=Tt,_e.gzipSync=It,_e.compressSync=It,_e.gunzip=Ft,_e.gunzipSync=qt,_e.zlib=jt,_e.zlibSync=Gt,_e.unzlib=Bt,_e.unzlibSync=Ht,_e.gzip=Tt,_e.compress=Tt,_e.decompress=Vt,_e.decompressSync=Yt,_e.strToU8=tn,_e.strFromU8=nn,_e.zip=mn,_e.zipSync=bn,_e.unzip=Sn,_e.unzipSync=An;var t=(typeof module!='undefined'&&typeof exports=='object'?function(_f){"use strict";var e,t,r,n=";var __w=require('worker_threads');__w.parentPort.on('message',function(m){onmessage({data:m})}),postMessage=function(m,t){__w.parentPort.postMessage(m,t)},close=process.exit;self=global";try{e=require("worker_threads"),t=e.Worker,r=e.isMarkedAsUntransferable}catch(e){}_f.default=t?function(e,o,s,a){var u=!1,i=new t(e+n,{eval:!0}).on("error",function(e){return a(e,null)}).on("message",function(e){return a(null,e)}).on("exit",function(e){e&&!u&&a(Error("exited with code "+e),null)});return i.postMessage(s),i.postMessage=function(e,n){r&&n&&(n=n.filter(function(e){return!r(e)})),t.prototype.postMessage.call(i,e,n)},i.terminate=function(){return u=!0,t.prototype.terminate.call(i)},i}:function(e,t,r,n){setImmediate(function(){return n(Error("async operations unsupported - update to Node 12+ (or Node 10-11 with the --experimental-worker CLI flag)"),null)});var o=function(){};return{terminate:o,postMessage:o}};return _f}:function(_f){"use strict";var e={};_f.default=function(r,t,s,a){var n=new Worker(e[t]||(e[t]=URL.createObjectURL(new Blob([r+';addEventListener("error",function(e){e=e.error;postMessage({$e$:[e.message,e.code,e.stack]})})'],{type:"text/javascript"}))));return n.onmessage=function(e){var r=e.data,t=r.$e$;if(t){var s=Error(t[0]);s.code=t[1],s.stack=t[2],a(s,null)}else a(null,r)},n.postMessage(s),n};return _f})({}),n=Uint8Array,r=Uint16Array,e=Int32Array,i=new n([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),o=new n([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),s=new n([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),a=function(t,n){for(var i=new r(31),o=0;o<31;++o)i[o]=n+=1<<t[o-1];var s=new e(i[30]);for(o=1;o<30;++o)for(var a=i[o];a<i[o+1];++a)s[a]=a-i[o]<<5|o;return{b:i,r:s}},u=a(i,2),h=u.b,f=u.r;h[28]=258,f[258]=28;for(var c=a(o,0),l=c.b,p=c.r,v=new r(32768),d=0;d<32768;++d){var g=(43690&d)>>1|(21845&d)<<1;v[d]=((65280&(g=(61680&(g=(52428&g)>>2|(13107&g)<<2))>>4|(3855&g)<<4))>>8|(255&g)<<8)>>1}var y=function(t,n,e){for(var i=t.length,o=0,s=new r(n);o<i;++o)t[o]&&++s[t[o]-1];var a,u=new r(n);for(o=1;o<n;++o)u[o]=u[o-1]+s[o-1]<<1;if(e){a=new r(1<<n);var h=15-n;for(o=0;o<i;++o)if(t[o])for(var f=o<<4|t[o],c=n-t[o],l=u[t[o]-1]++<<c,p=l|(1<<c)-1;l<=p;++l)a[v[l]>>h]=f}else for(a=new r(i),o=0;o<i;++o)t[o]&&(a[o]=v[u[t[o]-1]++]>>15-t[o]);return a},m=new n(288);for(d=0;d<144;++d)m[d]=8;for(d=144;d<256;++d)m[d]=9;for(d=256;d<280;++d)m[d]=7;for(d=280;d<288;++d)m[d]=8;var b=new n(32);for(d=0;d<32;++d)b[d]=5;var w=y(m,9,0),x=y(m,9,1),z=y(b,5,0),k=y(b,5,1),M=function(t){for(var n=t[0],r=1;r<t.length;++r)t[r]>n&&(n=t[r]);return n},S=function(t,n,r){var e=n/8|0;return(t[e]|t[e+1]<<8)>>(7&n)&r},A=function(t,n){var r=n/8|0;return(t[r]|t[r+1]<<8|t[r+2]<<16)>>(7&n)},D=function(t){return(t+7)/8|0},C=function(t,r,e){return(null==r||r<0)&&(r=0),(null==e||e>t.length)&&(e=t.length),new n(t.subarray(r,e))};_e.FlateErrorCode={UnexpectedEOF:0,InvalidBlockType:1,InvalidLengthLiteral:2,InvalidDistance:3,StreamFinished:4,NoStreamHandler:5,InvalidHeader:6,NoCallback:7,InvalidUTF8:8,InvalidExtraField:9,InvalidDate:10,FilenameTooLong:11,StreamFinishing:12,InvalidZipData:13,UnknownCompressionMethod:14,CommentTooLong:15};var T=["unexpected EOF","invalid block type","invalid length/literal","invalid distance","stream finished","no stream handler",,"no callback","invalid UTF-8 data","invalid extra field","date not in range 1980-2099","filename too long","stream finishing","invalid zip data","comment too long"],I=function(t,n,r){var e=Error(n||T[t]);if(e.code=t,Error.captureStackTrace&&Error.captureStackTrace(e,I),!r)throw e;return e},U=function(t,r,e,a){var u=t.length,f=a?a.length:0,c=8*u,p=!e,v=r.i,d=p||2!=v,g=r.f||0,m=r.p||0,b=r.b||0,w=r.l,z=r.d,T=r.m,U=r.n;if(!u||g&&!w)return p?new n(0):e.subarray(0,r.b||0);p&&(e=new n(3*u));var O=function(t){var r=e.length;if(t>r){var i=new n(Math.max(2*r,t));i.set(e),e=i}};do{if(!w){g=S(t,m,1);var F=S(t,m+1,3);if(m+=3,!F){var q=t[(V=D(m)+4)-4]|t[V-3]<<8,E=V+q;if(E>u){v&&I(0);break}d&&O(b+q),e.set(t.subarray(V,Math.min(E,V+e.length-b)),b),r.b=b+=q,r.p=m=8*E,r.f=g;continue}if(1==F)w=x,z=k,T=9,U=5;else if(2==F){var Z=S(t,m,31)+257,j=S(t,m+10,15)+4,G=Z+S(t,m+5,31)+1;m+=14;for(var $=new n(G),L=new n(19),B=0;B<j;++B)L[s[B]]=S(t,m+3*B,7);m+=3*j;var H=M(L),N=(1<<H)-1,P=y(L,H,1);for(B=0;B<G;){var V,Y=P[S(t,m,N)];if(m+=15&Y,(V=Y>>4)<16)$[B++]=V;else{var J=0,K=0;for(16==V?(K=3+S(t,m,3),m+=2,J=$[B-1]):17==V?(K=3+S(t,m,7),m+=3):18==V&&(K=11+S(t,m,127),m+=7);K--;)$[B++]=J}}var Q=$.subarray(0,Z),R=$.subarray(Z);T=M(Q),U=M(R),w=y(Q,T,1),z=y(R,U,1)}else I(1);if(m>c){v&&I(0);break}}d&&O(b+131072);for(var W=(1<<T)-1,X=(1<<U)-1,_=m;;_=m){var tt=(J=w[A(t,m)&W])>>4;if((m+=15&J)>c){v&&I(0);break}if(J||I(2),tt<256)e[b++]=tt;else{if(256==tt){_=m,w=null;break}var nt=tt-254;tt>264&&(nt=S(t,m,(1<<(it=i[B=tt-257]))-1)+h[B],m+=it);var rt=z[A(t,m)&X],et=rt>>4;if(rt||I(3),m+=15&rt,R=l[et],et>3){var it=o[et];R+=A(t,m)&(1<<it)-1,m+=it}if(m>c){v&&I(0);break}d&&O(b+131072);var ot=b+nt;if(b<R){var st=f-R,at=Math.min(R,ot);for(st+b<0&&I(3);b<at;++b)e[b]=a[st+b]}for(;b<ot;++b)e[b]=e[b-R]}}r.l=w,r.p=_,r.b=b,r.f=g,w&&(g=1,r.m=T,r.d=z,r.n=U)}while(!g&&(d||b<e.length));return b!=e.length&&p?C(e,0,b):e.subarray(0,b)},O=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>8},F=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>8,t[e+2]|=r>>16},q=function(t,e){for(var i=[],o=0;o<t.length;++o)t[o]&&i.push({s:o,f:t[o]});var s=i.length,a=i.slice();if(s<=1){var u=s&&i[0].s,h=new n(u+1);return h[u]=1,{t:h,l:1}}i.sort(function(t,n){return t.f-n.f}),i.push({s:-1,f:25001});var f=i[0],c=i[1],l=0,p=1,v=2;for(i[0]={s:-1,f:f.f+c.f,l:f,r:c};p!=s-1;)f=i[i[l].f<i[v].f?l++:v++],c=i[l!=p&&i[l].f<i[v].f?l++:v++],i[p++]={s:-1,f:f.f+c.f,l:f,r:c};var d=a[0].s;for(o=1;o<s;++o)a[o].s>d&&(d=a[o].s);var g=new r(d+1),y=E(i[p-1],g,0);if(y>e){o=0;var m=0,b=y-e,w=1<<b;for(a.sort(function(t,n){return g[n.s]-g[t.s]||t.f-n.f});o<s;++o){var x=a[o].s;if(!(g[x]>e))break;m+=w-(1<<y-g[x]),g[x]=e}for(m>>=b;m>0;){var z=a[o].s;g[z]<e?m-=1<<e-g[z]++-1:++o}for(;o>=0&&m;--o){var k=a[o].s;g[k]==e&&(--g[k],++m)}y=e}return{t:new n(g),l:y}},E=function(t,n,r){return-1==t.s?Math.max(E(t.l,n,r+1),E(t.r,n,r+1)):n[t.s]=r},Z=function(t){for(var n=t.length;n&&!t[--n];);for(var e=new r(++n),i=0,o=t[0],s=1,a=function(t){e[i++]=t},u=1;u<=n;++u)if(t[u]==o&&u!=n)++s;else{if(!o&&s>2){for(;s>138;s-=138)a(32754);s>2&&(a(s>10?s-11<<5|28690:s-3<<5|12305),s=0)}else if(s>3){for(a(o),--s;s>6;s-=6)a(8304);s>2&&(a(s-3<<5|8208),s=0)}for(;s--;)a(o);s=1,o=t[u]}return{c:e.subarray(0,i),n:n}},j=function(t,n){for(var r=0,e=0;e<n.length;++e)r+=t[e]*n[e];return r},G=function(t,n,r){var e=r.length,i=D(n+2);t[i]=e,t[i+1]=e>>8,t[i+2]=255^t[i],t[i+3]=255^t[i+1];for(var o=0;o<e;++o)t[i+o+4]=r[o];return 8*(i+4+e)},$=function(t,n,e,a,u,h,f,c,l,p,v){O(n,v++,e),++u[256];for(var d=q(u,15),g=d.t,x=d.l,k=q(h,15),M=k.t,S=k.l,A=Z(g),D=A.c,C=A.n,T=Z(M),I=T.c,U=T.n,E=new r(19),$=0;$<D.length;++$)++E[31&D[$]];for($=0;$<I.length;++$)++E[31&I[$]];for(var L=q(E,7),B=L.t,H=L.l,N=19;N>4&&!B[s[N-1]];--N);var P,V,Y,J,K=p+5<<3,Q=j(u,m)+j(h,b)+f,R=j(u,g)+j(h,M)+f+14+3*N+j(E,B)+2*E[16]+3*E[17]+7*E[18];if(l>=0&&K<=Q&&K<=R)return G(n,v,t.subarray(l,l+p));if(O(n,v,1+(R<Q)),v+=2,R<Q){P=y(g,x,0),V=g,Y=y(M,S,0),J=M;var W=y(B,H,0);for(O(n,v,C-257),O(n,v+5,U-1),O(n,v+10,N-4),v+=14,$=0;$<N;++$)O(n,v+3*$,B[s[$]]);v+=3*N;for(var X=[D,I],_=0;_<2;++_){var tt=X[_];for($=0;$<tt.length;++$)O(n,v,W[rt=31&tt[$]]),v+=B[rt],rt>15&&(O(n,v,tt[$]>>5&127),v+=tt[$]>>12)}}else P=w,V=m,Y=z,J=b;for($=0;$<c;++$){var nt=a[$];if(nt>255){var rt;F(n,v,P[257+(rt=nt>>18&31)]),v+=V[rt+257],rt>7&&(O(n,v,nt>>23&31),v+=i[rt]);var et=31&nt;F(n,v,Y[et]),v+=J[et],et>3&&(F(n,v,nt>>5&8191),v+=o[et])}else F(n,v,P[nt]),v+=V[nt]}return F(n,v,P[256]),v+V[256]},L=new e([65540,131080,131088,131104,262176,1048704,1048832,2114560,2117632]),B=new n(0),H=function(t,s,a,u,h,c){var l=null==c.z?t.length:c.z,v=new n(u+l+5*(1+Math.ceil(l/7e3))+h),d=v.subarray(u,v.length-h),g=c.l,y=7&(c.r||0),m=c.w||0;if(s){y&&(d[0]=c.r>>3);for(var b=L[s-1],w=b>>13,x=8191&b,z=(1<<a)-1,k=c.p||new r(32768),M=c.h||new r(z+1),S=Math.ceil(a/3),A=2*S,T=function(n){return(t[n]^t[n+1]<<S^t[n+2]<<A)&z},I=new e(25e3),U=new r(288),O=new r(32),F=0,q=0,E=c.i||0,Z=0,j=m;E+2<l;++E){var B=T(E),H=32767&E,N=M[B];if(k[H]=N,M[B]=H,m<=E){var P=l-E;if((F>7e3||Z>24576)&&(P>423||!g)){y=$(t,d,0,I,U,O,q,Z,j,E-j,y),Z=F=q=0,j=E;for(var V=0;V<286;++V)U[V]=0;for(V=0;V<30;++V)O[V]=0}var Y=2,J=0,K=x,Q=H-N&32767;if(P>2&&B==T(E-Q))for(var R=Math.min(w,P)-1,W=Math.min(32767,E),X=Math.min(258,P);Q<=W&&--K&&H!=N;){if(t[E+Y]==t[E+Y-Q]){for(var _=0;_<X&&t[E+_]==t[E+_-Q];++_);if(_>Y){if(Y=_,J=Q,_>R)break;var tt=Math.min(Q,_-2),nt=0;for(V=0;V<tt;++V){var rt=E-Q+V&32767,et=rt-k[rt]&32767;et>nt&&(nt=et,N=rt)}}}Q+=(H=N)-(N=k[H])&32767}if(J){I[Z++]=268435456|f[Y]<<18|p[J];var it=31&f[Y],ot=31&p[J];q+=i[it]+o[ot],++U[257+it],++O[ot],m=E+Y,++F}else I[Z++]=t[E],++U[t[E]]}}for(E=Math.max(E,m);E<l;++E)I[Z++]=t[E],++U[t[E]];y=$(t,d,g,I,U,O,q,Z,j,E-j,y),g||(c.r=7&y|d[y/8|0]<<3,y-=7,c.h=M,c.p=k,c.i=E)}else{var st=Math.max(l,m+g);for(E=m;E<st;E+=65535){var at=E+65535;at>=l&&(d[y/8|0]=g,at=l),y=G(d,y+1,t.subarray(E,at))}c.i=l}return C(v,0,u+D(y)+h)},N=function(){for(var t=new Int32Array(256),n=0;n<256;++n){for(var r=n,e=9;--e;)r=(1&r&&-306674912)^r>>>1;t[n]=r}return t}(),P=function(){var t=-1;return{p:function(n){for(var r=t,e=0;e<n.length;++e)r=N[255&r^n[e]]^r>>>8;t=r},d:function(){return~t}}},V=function(){var t=1,n=0;return{p:function(r){for(var e=t,i=n,o=0|r.length,s=0;s!=o;){for(var a=Math.min(s+2655,o);s<a;++s)i+=e+=r[s];e=(65535&e)+15*(e>>16),i=(65535&i)+15*(i>>16)}t=e,n=i},d:function(){return(255&(t%=65521))<<24|(65280&t)<<8|(255&(n%=65521))<<8|n>>8}}},Y=function(t,r,e,i,o){if(!o&&(o={l:1},r.dictionary)){var s=r.dictionary.subarray(-32768),a=new n(s.length+t.length);a.set(s),a.set(t,s.length),t=a,o.w=s.length}return H(t,null==r.level?6:r.level,null==r.mem?o.l?Math.ceil(1.5*Math.max(8,Math.min(13,Math.log(t.length)))):20:12+r.mem,e,i,o)},J=function(t,n){var r={};for(var e in t)r[e]=t[e];for(var e in n)r[e]=n[e];return r},K=function(t,n,r){for(var e=t(),i=""+t,o=i.slice(i.indexOf("[")+1,i.lastIndexOf("]")).replace(/\s+/g,"").split(","),s=0;s<e.length;++s){var a=e[s],u=o[s];if("function"==typeof a){n+=";"+u+"=";var h=""+a;if(a.prototype)if(-1!=h.indexOf("[native code]")){var f=h.indexOf(" ",8)+1;n+=h.slice(f,h.indexOf("(",f))}else for(var c in n+=h,a.prototype)n+=";"+u+".prototype."+c+"="+a.prototype[c];else n+=h}else r[u]=a}return n},Q=[],R=function(n,r,e,i,o){if(!Q[i]){for(var s="",a={},u=0;u<n.length;++u)s=K(n[u],s,a);Q[i]={c:s,e:a}}var h=J({},Q[i].e);return(0,t.default)(Q[i].c+";$x$="+e+";onmessage=function(e){for(var k in e.data)self[k]=e.data[k];"+r+"}",i,h,o)},W=function(){return[n,r,e,i,o,s,h,l,x,k,v,T,y,M,S,A,D,C,I,U,At,et,it]},X=function(){return[n,r,e,i,o,s,f,p,w,m,z,b,v,L,B,y,O,F,q,E,Z,j,G,$,D,C,H,Y,zt,et]},_=function(){return[lt,dt,ft,P,N]},tt=function(){return[pt,vt]},nt=function(){return[gt,ft,V]},rt=function(){return[yt]},et=function(t){return postMessage(t,[t.buffer])},it=function(t){return t&&{out:t.size&&new n(t.size),dictionary:t.dictionary}},ot=function(t,n,r,e,i,o){var s=R(r,"onmessage=$x$",e,i,function(t,n){s.terminate(),o(t,n)});return s.postMessage([t,n],n.consume?[t.buffer]:[]),function(){s.terminate()}},st=function(t,n,r,e,i,o,s){var a=0,u=R(t,"var s;onmessage=function(e){var m=e.data;Array.isArray(m)?m[0]?(s.push(m[0],m[1]),postMessage([m[0].length])):s.flush(m[1]):(s=$x$(m)).ondata=function(d,f){postMessage([d,f],[d.buffer])}}",e,i,function(t,r){n.ondata||I(5),t?(u.terminate(),n.ondata(t,null,null)):Array.isArray(r)?1==r.length?(n.queuedSize-=r[0],n.ondrain&&n.ondrain(r[0]),3!=a||n.queuedSize||u.terminate()):(r[1]&&(a|=2),n.ondata(t,r[0],r[1])):s(r)});u.postMessage(r),n.queuedSize=0,n.push=function(t,r){n.ondata||I(5),a&&n.ondata(I(4,0,1),null,null),n.queuedSize+=t.length,r&&(a|=1),u.postMessage([t,r],"[object ArrayBuffer]"==Object.prototype.toString.call(t.buffer)?[t.buffer]:[])},n.terminate=function(){u.terminate()},o&&(n.flush=function(t){u.postMessage([0,t])})},at=function(t,n){return t[n]|t[n+1]<<8},ut=function(t,n){return(t[n]|t[n+1]<<8|t[n+2]<<16|t[n+3]<<24)>>>0},ht=function(t,n){return ut(t,n)+4294967296*ut(t,n+4)},ft=function(t,n,r){for(;r;++n)t[n]=r,r>>>=8},ct=function(t,n,r){for(;r;++n)r-=t[n]=r%256,r/=256},lt=function(t,n){var r=n.filename;if(t[0]=31,t[1]=139,t[2]=8,t[8]=n.level<2?4:9==n.level?2:0,t[9]=3,0!=n.mtime&&ft(t,4,Math.floor(new Date(n.mtime||Date.now())/1e3)),r){t[3]=8;for(var e=0;e<=r.length;++e)t[e+10]=r.charCodeAt(e)}},pt=function(t){31==t[0]&&139==t[1]&&8==t[2]||I(6,"invalid gzip data");var n=t[3],r=10;4&n&&(r+=2+(t[10]|t[11]<<8));for(var e=(n>>3&1)+(n>>4&1);e>0;e-=!t[r++]);return r+(2&n)},vt=function(t){var n=t.length;return(t[n-4]|t[n-3]<<8|t[n-2]<<16|t[n-1]<<24)>>>0},dt=function(t){return 10+(t.filename?t.filename.length+1:0)},gt=function(t,n){var r=n.level,e=0==r?0:r<6?1:9==r?3:2;if(t[0]=120,t[1]=e<<6|(n.dictionary&&32),t[1]|=31-(t[0]<<8|t[1])%31,n.dictionary){var i=V();i.p(n.dictionary),ft(t,2,i.d())}},yt=function(t,n){return(8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31)&&I(6,"invalid zlib data"),(t[1]>>5&1)==+!n&&I(6,"invalid zlib data: "+(32&t[1]?"need":"unexpected")+" dictionary"),2+(t[1]>>3&4)};function mt(t,n){return"function"==typeof t&&(n=t,t={}),this.ondata=n,t}var bt=function(){function t(t,r){if("function"==typeof t&&(r=t,t={}),this.ondata=r,this.o=t||{},this.s={l:0,z:0},this.b=new n(98304),this.o.dictionary){var e=this.o.dictionary.subarray(-32768);this.b.set(e),this.s.z=this.s.w=e.length}}return t.prototype.p=function(t,n){this.ondata(Y(t,this.o,0,0,this.s),n)},t.prototype.push=function(t,r){this.ondata||I(5),this.s.l&&I(4);var e=t.length+this.s.z;if(e>this.b.length){if(e>2*this.b.length-32768){var i=new n(-32768&e);i.set(this.b.subarray(0,this.s.z)),this.b=i}var o=this.b.length-this.s.z;this.b.set(t.subarray(0,o),this.s.z),this.s.z=this.b.length,this.p(this.b,!1),this.b.set(this.b.subarray(-32768)),this.b.set(t.subarray(o),32768),this.s.z=t.length-o+32768,this.s.i=32766,this.s.w=32768}else this.b.set(t,this.s.z),this.s.z+=t.length;this.s.l=1&r,(this.s.z>this.s.w+8191||r)&&(this.p(this.b,r||!1),this.s.w=this.s.i,this.s.i-=2),r&&(this.s=this.o={l:1},this.b=B)},t.prototype.flush=function(t){if(this.ondata||I(5),this.s.l&&I(4),this.p(this.b,!1),this.s.w=this.s.i,this.s.i-=2,t){var r=new n(6);r[0]=this.s.r>>3;var e=G(r,1+(7&this.s.r),B);this.s.r=0,this.ondata(r.subarray(0,e>>3),!1)}},t}();_e.Deflate=bt;var wt=function(){return function(t,n){st([X,function(){return[bt]}],this,mt.call(this,t,n),function(t){return new bt(t)},6,1)}}();function xt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[X],function(t){return et(zt(t.data[0],t.data[1]))},0,r)}function zt(t,n){return Y(t,n||{},0,0)}_e.AsyncDeflate=wt;var kt=function(){function t(t,r){"function"==typeof t&&(r=t,t={}),this.ondata=r;var e=t&&t.dictionary&&t.dictionary.subarray(-32768);this.s={i:0,b:e?e.length:0},this.o=new n(32768),this.p=new n(0),e&&this.o.set(e)}return t.prototype.e=function(t){if(this.ondata||I(5),this.d&&I(4),this.p.length){if(t.length){var r=new n(this.p.length+t.length);r.set(this.p),r.set(t,this.p.length),this.p=r}}else this.p=t},t.prototype.c=function(t){this.s.i=+(this.d=t||!1);var r=this.s.b,e=U(this.p,this.s,this.o);if(this.ondata(C(e,r,this.s.b),this.d),this.o=new n(e.buffer,e.byteOffset),this.s.b>262144){var i=this.o.subarray(this.s.b-32768,this.s.b);this.o.length>1048575&&(this.o=new n(524288)),this.o.set(i),this.s.b=32768}this.p=C(this.p,this.s.p/8|0),this.s.p&=7},t.prototype.push=function(t,n){this.e(t),this.c(n)},t}();_e.Inflate=kt;var Mt=function(){return function(t,n){st([W,function(){return[kt]}],this,mt.call(this,t,n),function(t){return new kt(t)},7,0)}}();function St(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[W],function(t){return et(At(t.data[0],it(t.data[1])))},1,r)}function At(t,n){return U(t,{i:2},n&&n.out,n&&n.dictionary)}_e.AsyncInflate=Mt;var Dt=function(){function t(t,n){this.c=P(),this.l=0,this.v=1,bt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),this.l+=t.length,bt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=Y(t,this.o,this.v&&dt(this.o),n&&8,this.s);this.v&&(lt(r,this.o),this.v=0),n&&(ft(r,r.length-8,this.c.d()),ft(r,r.length-4,this.l)),this.ondata(r,n)},t.prototype.flush=function(t){bt.prototype.flush.call(this,t)},t}();_e.Gzip=Dt,_e.Compress=Dt;var Ct=function(){return function(t,n){st([X,_,function(){return[bt,Dt]}],this,mt.call(this,t,n),function(t){return new Dt(t)},8,1)}}();function Tt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[X,_,function(){return[It]}],function(t){return et(It(t.data[0],t.data[1]))},2,r)}function It(t,n){n||(n={});var r=P(),e=t.length;r.p(t);var i=Y(t,n,dt(n),8),o=i.length;return lt(i,n),ft(i,o-8,r.d()),ft(i,o-4,e),i}_e.AsyncGzip=Ct,_e.AsyncCompress=Ct;var Ut=function(){function t(t,n){this.v=1,this.r=0,kt.call(this,t,n)}return t.prototype.push=function(t,r){for(;;){if(kt.prototype.e.call(this,t),this.r+=t.length,this.v){var e=this.p.subarray(this.v-1),i=e.length>3?pt(e):4;if(i>e.length){if(!r)return}else this.v>1&&this.onmember&&this.onmember(this.r-e.length);this.p=e.subarray(i),this.v=0}if(kt.prototype.c.call(this,0),!this.s.f||this.s.l)break;this.v=D(this.s.p)+9,this.s={i:0},this.o=new n(0),t=new n(0)}r&&kt.prototype.c.call(this,r)},t}();_e.Gunzip=Ut;var Ot=function(){return function(t,n){var r=this;st([W,tt,function(){return[kt,Ut]}],this,mt.call(this,t,n),function(t){var n=new Ut(t);return n.onmember=function(t){return postMessage(t)},n},9,0,function(t){return r.onmember&&r.onmember(t)})}}();function Ft(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[W,tt,function(){return[qt]}],function(t){return et(qt(t.data[0],t.data[1]))},3,r)}function qt(t,r){var e=pt(t),i=t.length-e-8,o=vt(t);return(i<0||o>1032*i)&&I(6,"invalid gzip data"),U(t.subarray(e,-8),{i:2},r&&r.out||new n(o),r&&r.dictionary)}_e.AsyncGunzip=Ot;var Et=function(){function t(t,n){this.c=V(),this.v=1,bt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),bt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=Y(t,this.o,this.v&&(this.o.dictionary?6:2),n&&4,this.s);this.v&&(gt(r,this.o),this.v=0),n&&ft(r,r.length-4,this.c.d()),this.ondata(r,n)},t.prototype.flush=function(t){bt.prototype.flush.call(this,t)},t}();_e.Zlib=Et;var Zt=function(){return function(t,n){st([X,nt,function(){return[bt,Et]}],this,mt.call(this,t,n),function(t){return new Et(t)},10,1)}}();function jt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[X,nt,function(){return[Gt]}],function(t){return et(Gt(t.data[0],t.data[1]))},4,r)}function Gt(t,n){n||(n={});var r=V();r.p(t);var e=Y(t,n,n.dictionary?6:2,4);return gt(e,n),ft(e,e.length-4,r.d()),e}_e.AsyncZlib=Zt;var $t=function(){function t(t,n){kt.call(this,t,n),this.v=t&&t.dictionary?2:1}return t.prototype.push=function(t,n){if(kt.prototype.e.call(this,t),this.v){if(this.p.length<6&&!n)return;this.p=this.p.subarray(yt(this.p,this.v-1)),this.v=0}n&&(this.p.length<4&&I(6,"invalid zlib data"),this.p=this.p.subarray(0,-4)),kt.prototype.c.call(this,n)},t}();_e.Unzlib=$t;var Lt=function(){return function(t,n){st([W,rt,function(){return[kt,$t]}],this,mt.call(this,t,n),function(t){return new $t(t)},11,0)}}();function Bt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[W,rt,function(){return[Ht]}],function(t){return et(Ht(t.data[0],it(t.data[1])))},5,r)}function Ht(t,n){return U(t.subarray(yt(t,n&&n.dictionary),-4),{i:2},n&&n.out,n&&n.dictionary)}_e.AsyncUnzlib=Lt;var Nt=function(){function t(t,n){this.o=mt.call(this,t,n)||{},this.G=Ut,this.I=kt,this.Z=$t}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r){t.ondata(n,r)}},t.prototype.push=function(t,r){if(this.ondata||I(5),this.s)this.s.push(t,r);else{if(this.p&&this.p.length){var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length),this.p=e}else this.p=t;(this.p.length>2||r)&&(this.s=31==this.p[0]&&139==this.p[1]&&8==this.p[2]?new this.G(this.o):8!=(15&this.p[0])||this.p[0]>>4>7||(this.p[0]<<8|this.p[1])%31?new this.I(this.o):new this.Z(this.o),this.i(),this.s.push(this.p,r),this.p=null)}},t}();_e.Decompress=Nt;var Pt=function(){function t(t,n){Nt.call(this,t,n),this.queuedSize=0,this.G=Ot,this.I=Mt,this.Z=Lt}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r,e){t.ondata(n,r,e)},this.s.ondrain=function(n){t.queuedSize-=n,t.ondrain&&t.ondrain(n)}},t.prototype.push=function(t,n){this.queuedSize+=t.length,Nt.prototype.push.call(this,t,n)},t}();function Vt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),31==t[0]&&139==t[1]&&8==t[2]?Ft(t,n,r):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?St(t,n,r):Bt(t,n,r)}function Yt(t,n){return 31==t[0]&&139==t[1]&&8==t[2]?qt(t,n):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?At(t,n):Ht(t,n)}_e.AsyncDecompress=Pt;var Jt=function(t,r,e,i){for(var o in t){var s=t[o],a=r+o,u=i;Array.isArray(s)&&(u=J(i,s[1]),s=s[0]),ArrayBuffer.isView(s)?e[a]=[s,u]:(e[a+="/"]=[new n(0),u],Jt(s,a,e,i))}},Kt="undefined"!=typeof TextEncoder&&new TextEncoder,Qt="undefined"!=typeof TextDecoder&&new TextDecoder,Rt=0;try{Qt.decode(B,{stream:!0}),Rt=1}catch(t){}var Wt=function(t){for(var n="",r=0;;){var e=t[r++],i=(e>127)+(e>223)+(e>239);if(r+i>t.length)return{s:n,r:C(t,r-1)};i?3==i?(e=((15&e)<<18|(63&t[r++])<<12|(63&t[r++])<<6|63&t[r++])-65536,n+=String.fromCharCode(55296|e>>10,56320|1023&e)):n+=String.fromCharCode(1&i?(31&e)<<6|63&t[r++]:(15&e)<<12|(63&t[r++])<<6|63&t[r++]):n+=String.fromCharCode(e)}},Xt=function(){function t(t){this.ondata=t,Rt?this.t=new TextDecoder:this.p=B}return t.prototype.push=function(t,r){if(this.ondata||I(5),r=!!r,this.t)return this.ondata(this.t.decode(t,{stream:!0}),r),void(r&&(this.t.decode().length&&I(8),this.t=null));this.p||I(4);var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length);var i=Wt(e),o=i.s,s=i.r;r?(s.length&&I(8),this.p=null):this.p=s,this.ondata(o,r)},t}();_e.DecodeUTF8=Xt;var _t=function(){function t(t){this.ondata=t,this.p=""}return t.prototype.push=function(t,n){if(this.ondata||I(5),this.d&&I(4),(t=this.p+t)&&!n){var r=t.length-(55296==(64512&t.charCodeAt(t.length-1)));this.p=t.slice(r),t=t.slice(0,r)}this.ondata(tn(t),this.d=n||!1)},t}();function tn(t,r){if(r){for(var e=new n(t.length),i=0;i<t.length;++i)e[i]=t.charCodeAt(i);return e}if(Kt)return Kt.encode(t);var o=t.length,s=new n(t.length+(t.length>>1)),a=0,u=function(t){s[a++]=t};for(i=0;i<o;++i){if(a+5>s.length){var h=new n(a+8+(o-i<<1));h.set(s),s=h}var f=t.charCodeAt(i);f<128||r?u(f):f<2048?(u(192|f>>6),u(128|63&f)):f>55295&&f<57344?(u(240|(f=65536+((1023&f)<<10)|1023&t.charCodeAt(++i))>>18),u(128|f>>12&63),u(128|f>>6&63),u(128|63&f)):(u(224|f>>12),u(128|f>>6&63),u(128|63&f))}return C(s,0,a)}function nn(t,n){if(n){for(var r="",e=0;e<t.length;e+=16384)r+=String.fromCharCode.apply(null,t.subarray(e,e+16384));return r}if(Qt)return Qt.decode(t);var i=Wt(t),o=i.s;return(r=i.r).length&&I(8),o}_e.EncodeUTF8=_t;var rn=function(t){return 1==t?3:t<6?2:9==t?1:0},en=function(t,n){return n+30+at(t,n+26)+at(t,n+28)},on=function(t,n,r){return n?nn(t):r?r(t):nn(t,!0)},sn=function(t){return new Date(1980+(t>>25),(t>>21&15)-1,t>>16&31,t>>11&31,t>>5&63,(31&t)<<1)},an=function(t,n,r){var e=at(t,n+28),i=at(t,n+30),o=on(t.subarray(n+46,n+46+e),2048&at(t,n+8),r),s=n+46+e,a=un(t,s,i,ut(t,n+20),ut(t,n+24),ut(t,n+42)),u=a[0],h=a[1],f=a[2];return[at(t,n+10),sn(ut(t,n+12)),u,h,o,s+i+at(t,n+32),ut(t,n+38),f]},un=function(t,n,r,e,i,o){var s=4294967295==e,a=4294967295==i,u=4294967295==o,h=n+r;if(s+a+u)for(;n+4<h;n+=4+at(t,n+2))if(1==at(t,n))return[s?ht(t,n+4+8*a):e,a?ht(t,n+4):i,u?ht(t,n+4+8*(a+s)):o,1];return[e,i,o,0]},hn=function(t){var n=0;if(t)for(var r in t)n+=t[r].length+4;return n>65535&&I(9),n},fn=function(t,n,r){return Math.max(t,n,r)>4294967295?r<0?20:28:0},cn=function(t,r,e,i,o,s,a,u){var h=i.length,f=u&&u.length,c=e.extra,l=e.size;c&&c[1]&&I(9),ft(t,r,a>=0?33639248:67324752),r+=4,a>=0&&(t[r++]=20,t[r++]=e.os),t[r]=20,r+=2,t[r++]=e.flag<<1|(s<0&&8),t[r++]=o&&8,t[r++]=e.compression,t[r++]=e.compression>>8;var p=new Date(null==e.mtime?Date.now():e.mtime),v=p.getFullYear()-1980;if((v<0||v>119)&&I(10),ft(t,r,v<<25|p.getMonth()+1<<21|p.getDate()<<16|p.getHours()<<11|p.getMinutes()<<5|p.getSeconds()>>1),r+=4,s>=0){var d=fn(l,s,a);if(d){var g=new n(d-4);c=J(c||{},{1:g}),ct(g,0,l),ct(g,8,s),a>=0&&(ct(g,16,a),a=4294967295),l=s=4294967295}ft(t,r,e.crc),ft(t,r+4,s),ft(t,r+8,l)}for(var y in ft(t,r+12,h),ft(t,r+14,hn(c)),r+=16,a>=0&&(ft(t,r,f),ft(t,r+6,e.attrs),ft(t,r+10,a),r+=14),t.set(i,r),r+=h,c){var m=c[y],b=m.length;ft(t,r,+y),ft(t,r+2,b),t.set(m,r+4),r+=4+b}return f&&(t.set(u,r),r+=f),r},ln=function(t,n){return t>65535||n>4294967295?98:22},pn=function(t,n,r,e,i,o){(e>65535||o>4294967295)&&(ft(t,n,101075792),t[n+4]=44,t[n+12]=t[n+14]=45,ct(t,n+24,e),ct(t,n+32,e),ct(t,n+40,i),ct(t,n+48,o),ft(t,n+56,117853008),ct(t,n+64,n+r),t[n+72]=1,e=65535,i=o=4294967295,n+=76),ft(t,n,101010256),ft(t,n+8,e),ft(t,n+10,e),ft(t,n+12,i),ft(t,n+16,o)},vn=function(){function t(t){this.filename=t,this.c=P(),this.size=0,this.compression=0}return t.prototype.process=function(t,n){this.ondata(null,t,n)},t.prototype.push=function(t,n){this.ondata||I(5),this.c.p(t),this.size+=t.length,n&&(this.crc=this.c.d()),this.process(t,n||!1)},t}();_e.ZipPassThrough=vn;var dn=function(){function t(t,n){var r=this;n||(n={}),vn.call(this,t),this.d=new bt(n,function(t,n){r.ondata(null,t,n)}),this.compression=8,this.flag=rn(n.level)}return t.prototype.process=function(t,n){try{this.d.push(t,n)}catch(t){this.ondata(t,null,null)}},t.prototype.push=function(t,n){vn.prototype.push.call(this,t,n)},t}();_e.ZipDeflate=dn;var gn=function(){function t(t,n){var r=this;n||(n={}),vn.call(this,t),this.d=new wt(n,function(t,n,e){r.ondata(t,n,e)}),this.compression=8,this.flag=rn(n.level),this.terminate=this.d.terminate}return t.prototype.process=function(t,n){this.d.push(t,n)},t.prototype.push=function(t,n){vn.prototype.push.call(this,t,n)},t}();_e.AsyncZipDeflate=gn;var yn=function(){function t(t){this.ondata=t,this.u=[],this.d=1}return t.prototype.add=function(t){var r=this;this.ondata||I(5);try{2&this.d&&I(4+8*(1&this.d));var e=tn(t.filename),i=e.length,o=t.comment,s=o&&tn(o),a=s?s.length:0,u=i!=t.filename.length||s&&o.length!=a,h=i+hn(t.extra)+30;i>65535&&I(11),a>65535&&I(15);var f=new n(h);cn(f,0,t,e,u,-1,-1);var c=[f],l=function(){for(var t=0,n=c;t<n.length;t++)r.ondata(null,n[t],!1);c=[]},p=this.d;this.d=0;var v=this.u.length,d=J(t,{f:e,u:u,o:s,t:function(){t.terminate&&t.terminate()},r:function(){if(l(),p){var t=r.u[v+1];t?Mn(t.r):r.d=1}p=1}}),g=0;t.ondata=function(e,i,o){if(e)r.ondata(e,i,o),r.terminate();else if(g+=i.length,c.push(i),o){var s=Math.max(g,t.size)>4294967295,a=new n(s?24:16);ft(a,0,134695760),ft(a,4,t.crc),ct(a,8,g),ct(a,s?16:12,t.size),c.push(a),d.c=g,d.b=h+g+a.length,d.crc=t.crc,d.size=t.size,p&&d.r(),p=1}else p&&l()},this.u.push(d)}catch(t){this.ondata(t,null,null)}},t.prototype.end=function(){var t=this;2&this.d?this.ondata(I(4+8*(1&this.d),0,1),null,null):(this.d?this.e():this.u.push({r:function(){1&t.d&&(t.u.splice(-1,1),t.e())},t:function(){}}),this.d=3)},t.prototype.e=function(){for(var t=0,r=0,e=0,i=0,o=0,s=this.u;o<s.length;o++)e+=46+(f=s[o]).f.length+hn(f.extra)+fn(f.size,f.c,i)+(f.o?f.o.length:0),i+=f.b;for(var a=new n(e+ln(this.u.length,i)),u=0,h=this.u;u<h.length;u++){var f;t=cn(a,t,f=h[u],f.f,f.u,f.c,r,f.o),r+=f.b}pn(a,t,i,this.u.length,e,r),this.ondata(null,a,!0),this.d=2},t.prototype.terminate=function(){for(var t=0,n=this.u;t<n.length;t++)n[t].t();this.d=2},t}();function mn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&I(7);var i=Object.create(null);Jt(t,"",i,r);var o=Object.keys(i),s=o.length,a=0,u=0,h=s,f=Array(s),c=[],l=function(){for(var t=0;t<c.length;++t)c[t]()},p=function(t,n){Mn(function(){e(t,n)})};Mn(function(){p=e});var v=function(){for(var t=new n(u+ln(h,a)),r=a,e=u-a,i=0;i<h;++i){var o=f[i];try{t.set(o.c,cn(t,o.o,o,o.f,o.u,o.c.length,-1)),a=cn(t,a,o,o.f,o.u,o.c.length,o.o,o.m)}catch(t){return p(t,null)}}pn(t,a,0,f.length,e,r),p(null,t)};s||v();for(var d,g=function(t){var n=o[t],r=i[n],e=r[0],g=r[1],y=P(),m=e.length;y.p(e);var b,w=tn(n),x=w.length,z=g.comment,k=z&&tn(z),M=k?k.length:0,S=0==g.level?0:8,A=function(r,e){if(r)t=h,l(),p(r,null);else{var i=e.length;f[t]=J(g,{size:m,crc:y.d(),c:e,f:w,m:k,u:x!=n.length||k&&z.length!=M,o:a,compression:S});var o=30+x+b+fn(m,i,-1)+i;u+=o+46+x+b+fn(m,i,a)+M,a+=o,--s||v()}};try{b=hn(g.extra),x>65535&&I(11),M>65535&&I(15),S?m<16e4?Mn(function(){try{A(null,zt(e,g))}catch(t){A(t,null)}}):c.push(xt(e,g,A)):A(null,e)}catch(t){A(t,null)}d=t},y=0;y<h;++y)g(y),y=d;return l}function bn(t,r){r||(r={});var e=Object.create(null),i=[];Jt(t,"",e,r);var o=0,s=0;for(var a in e){var u=e[a],h=u[0],f=u[1],c=0==f.level?0:8,l=(S=tn(a)).length,p=f.comment,v=p&&tn(p),d=v?v.length:0,g=hn(f.extra);l>65535&&I(11),d>65535&&I(15);var y=c?zt(h,f):h,m=y.length,b=P();b.p(h),i.push(J(f,{size:h.length,crc:b.d(),c:y,f:S,m:v,u:l!=a.length||v&&p.length!=d,o:o,compression:c}));var w=30+l+g+fn(h.length,m,-1)+m;s+=w+46+l+g+fn(h.length,m,o)+d,o+=w}for(var x=new n(s+ln(i.length,o)),z=o,k=s-o,M=0;M<i.length;++M){var S;x.set((S=i[M]).c,cn(x,S.o,S,S.f,S.u,S.c.length,-1)),o=cn(x,o,S,S.f,S.u,S.c.length,S.o,S.m)}return pn(x,o,0,i.length,k,z),x}_e.Zip=yn;var wn=function(){function t(){}return t.prototype.push=function(t,n){this.ondata(null,t,n)},t.compression=0,t}();_e.UnzipPassThrough=wn;var xn=function(){function t(){var t=this;this.i=new kt(function(n,r){t.ondata(null,n,r)})}return t.prototype.push=function(t,n){try{this.i.push(t,n)}catch(t){this.ondata(t,null,null)}},t.compression=8,t}();_e.UnzipInflate=xn;var zn=function(){function t(t,n){var r=this;n<32e4?this.i=new kt(function(t,n){r.ondata(null,t,n)}):(this.i=new Mt(function(t,n,e){r.ondata(t,n,e)}),this.terminate=this.i.terminate)}return t.prototype.push=function(t,n){this.i.terminate&&(t=C(t,0));try{this.i.push(t,n)}catch(t){this.ondata(t,null,null)}},t.compression=8,t}();_e.AsyncUnzipInflate=zn;var kn=function(){function t(t){this.onfile=t,this.k=[[]],this.o={0:wn},this.c=0,this.p=B}return t.prototype.push=function(t,r){var e=this;for(this.onfile||I(5),this.p||I(4);;)if(this.c>0){var i=Math.min(this.c,t.length),o=t.subarray(0,i);if(this.c-=i,this.d?this.d.push(o,!this.c):this.k[0].push(o),!(t=t.subarray(i)).length)break}else{var s=0,a=0,u=void 0,h=void 0;this.p.length?t.length?((h=new n(this.p.length+t.length)).set(this.p),h.set(t,this.p.length)):h=this.p:h=t;for(var f=h.length,c=this.c,l=c&&this.d,p=function(){var t=ut(h,a);if(67324752==t){s=1,u=a,v.d=null,v.c=0;var n=at(h,a+6),r=at(h,a+8),i=2048&n,o=8&n,l=at(h,a+26),p=at(h,a+28);if(f>a+30+l+p){var d=[];v.k[1]=v.k[0],v.k[0]=d,s=2;var g,y=sn(ut(h,a+10)),m=ut(h,a+18),b=ut(h,a+22),w=on(h.subarray(a+30,a+=30+l),i,v.filenameDecoder),x=un(h,a,p,m,b,0),z=x[0],k=x[1];o&&(z=-1-x[3]),a+=p,v.c=z;var M={name:w,compression:r,mtime:y,start:function(){if(M.ondata||I(5),z){var t=e.o[r];t||M.ondata(I(14,"unknown compression type "+r,1),null,null),(g=z<0?new t(w):new t(w,z,k)).ondata=function(t,n,r){M.ondata(t,n,r)};for(var n=0,i=d;n<i.length;n++)g.push(i[n],!1);e.k[0]==d&&e.c?e.d=g:g.push(B,!0)}else M.ondata(null,B,!0)},terminate:function(){g&&g.terminate&&g.terminate()}};z>=0&&(M.size=z,M.originalSize=k),v.onfile(M)}return"break"}if(c){if(134695760==t)return u=a+=12+(-2==c&&8),s=3,v.c=0,"break";if(33639248==t)return u=a,s=3,v.c=0,"break"}},v=this;a<f-4&&"break"!==p();++a);if(this.p=B,c<0){var d=h.subarray(0,s?u-12-(-2==c&&8)-(134695760==ut(h,u-16)&&4):a);l?l.push(d,!!s):this.k[+(2==s)].push(d)}if(t=h.subarray(a),s<2){this.p=t;break}}r&&(this.c&&I(13),this.p=null)},t.prototype.register=function(t){this.o[t.compression]=t},t}();_e.Unzip=kn;var Mn="function"==typeof queueMicrotask?queueMicrotask:"function"==typeof setTimeout?setTimeout:function(t){t()};function Sn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&I(7);var i=[],o=function(){for(var t=0;t<i.length;++t)i[t]()},s=Object.create(null),a=function(t,n){Mn(function(){e(t,n)})};Mn(function(){a=e});for(var u=t.length,h=u-22;101010256!=ut(t,h);--h)if(h<0||u-h>65558)return a(I(13,0,1),null),o;var f=at(t,h+8),c=ut(t,h+16);if(117853008==ut(t,h-20)){var l=ht(t,h-12);101075792==ut(t,l)&&(f=ut(t,l+32),c=ht(t,l+48))}if(f)for(var p,v=f,d=r&&r.filter,g=r&&r.filenameDecoder,y=function(r){var e,h=function(t,n){t?(r=v,o(),a(t,null)):(n&&(s[e]=n),--f||a(null,s))};try{var l=an(t,c,g),y=l[0],m=l[1],b=l[2],w=l[3],x=l[4],z=l[5],k=l[6],M=en(t,l[7]);e=x,((c=z)>u||M+b>u||8==y&&w>1032*b)&&I(13),!d||d({name:e,compression:y,mtime:m,attrs:k,size:b,originalSize:w})?y?8==y?w<524288||b>.8*w?Mn(function(){try{h(null,At(t.subarray(M,M+b),{out:new n(w)}))}catch(t){h(t,null)}}):i.push(St(C(t,M,M+b),{size:w,consume:!0},h)):I(14,"unknown compression type "+y):h(null,C(t,M,M+b)):h(null,null)}catch(t){h(t,null)}p=r},m=0;m<v;++m)y(m),m=p;else a(null,s);return o}function An(t,r){for(var e=Object.create(null),i=t.length,o=i-22;101010256!=ut(t,o);--o)(o<0||i-o>65558)&&I(13);var s=at(t,o+8),a=ut(t,o+16);if(117853008==ut(t,o-20)){var u=ht(t,o-12);101075792==ut(t,u)&&(s=ut(t,u+32),a=ht(t,u+48))}if(!s)return e;for(var h=r&&r.filter,f=r&&r.filenameDecoder,c=0;c<s;++c){var l=an(t,a,f),p=l[0],v=l[1],d=l[2],g=l[3],y=l[4],m=l[5],b=l[6],w=en(t,l[7]);((a=m)>i||w+d>i||8==p&&g>1032*d)&&I(13),h&&!h({name:y,compression:p,mtime:v,attrs:b,size:d,originalSize:g})||(p?8==p?e[y]=At(t.subarray(w,w+d),{out:new n(g)}):I(14,"unknown compression type "+p):e[y]=C(t,w,w+d))}return e}return _e});</script>
+<script>
+"use strict";
+const SEED={};
+const UI_KOD=6,UI_AD='1.5';
+const MONTHS=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const DAYS=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const TYPES=[
+  {k:'KONAKLAMA',l:'Konaklama',form:'KONAKLAMA'},
+  {k:'ULAŞIM',l:'Ulaşım (bilet, taksi, otoyol)',form:'ULAŞIM'},
+  {k:'YEMEK',l:'Yemek',form:'YEMEK'},
+  {k:'ARAÇ GİDERİ',l:'Araç gideri (yakıt, bakım, lastik)',form:'DİĞER'},
+  {k:'DİĞER',l:'Diğer',form:'DİĞER'}];
+const FORM_NOTE="NOT : Belge tanziminde aşağıdaki hususlara dikkat edilir.\n1 - Harcamalar fatura / fiş karşılığı olacaktır.\n2 - Faturalar matrah ve KDV ayrı olarak belirtilecek şekilde kesilecek, faturanın içeriğinin doğruluğu kontrol edilecektir.\n3 - Faturalar kesinlikle şirket unvanına göre düzenlenecektir. Şahıs ismine düzenlenen faturalar kabul edilmeyecektir.\n4 - Faturaların önyüzüne yazı yazılmayacak, arka tarafına kurşun kalemle açıklama not düşülecektir.\n5 - Seyahat / Harcama Formu 3 iş günü içerisinde yetkili kişilere onaylatılarak teslim edilecektir.";
+
+/* ---------- yardımcılar ---------- */
+const $=s=>document.querySelector(s);
+const NF=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt=n=>NF.format(Math.round((n||0)*100)/100);
+const tl=n=>fmt(n)+' TL';
+const pad=n=>String(n).padStart(2,'0');
+const todayK=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const curYM=()=>todayK().slice(0,7);
+const ymLabel=ym=>MONTHS[+ym.slice(5)-1]+' '+ym.slice(0,4);
+const ymName=ym=>MONTHS[+ym.slice(5)-1]+ym.slice(0,4);
+const addYM=(ym,n)=>{let y=+ym.slice(0,4),m=+ym.slice(5)-1+n;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+pad(m+1)};
+const daysIn=ym=>new Date(+ym.slice(0,4),+ym.slice(5),0).getDate();
+const dow=k=>new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10)).getDay();
+const trDate=k=>k?k.slice(8,10)+'.'+k.slice(5,7)+'.'+k.slice(0,4):'';
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const upTR=s=>String(s||'').toLocaleUpperCase('tr-TR');
+function parseAmt(s){s=String(s==null?'':s).trim().replace(/\s|TL|₺/gi,'');if(!s)return NaN;
+  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');
+  else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+  const n=parseFloat(s);return isFinite(n)?Math.round(n*100)/100:NaN}
+
+/* ---------- resmi tatiller ---------- */
+const RELIGIOUS={
+ 2026:[['03-19','Ramazan Bayramı Arifesi',1],['03-20','Ramazan Bayramı 1. gün'],['03-21','Ramazan Bayramı 2. gün'],['03-22','Ramazan Bayramı 3. gün'],
+       ['05-26','Kurban Bayramı Arifesi',1],['05-27','Kurban Bayramı 1. gün'],['05-28','Kurban Bayramı 2. gün'],['05-29','Kurban Bayramı 3. gün'],['05-30','Kurban Bayramı 4. gün']],
+ 2027:[['03-08','Ramazan Bayramı Arifesi',1],['03-09','Ramazan Bayramı 1. gün'],['03-10','Ramazan Bayramı 2. gün'],['03-11','Ramazan Bayramı 3. gün'],
+       ['05-15','Kurban Bayramı Arifesi',1],['05-16','Kurban Bayramı 1. gün'],['05-17','Kurban Bayramı 2. gün'],['05-18','Kurban Bayramı 3. gün'],['05-19','Kurban Bayramı 4. gün']]};
+const FIXED=[['01-01','Yılbaşı'],['04-23','Ulusal Egemenlik ve Çocuk Bayramı'],['05-01','Emek ve Dayanışma Günü'],['05-19',"Atatürk'ü Anma, Gençlik ve Spor Bayramı"],['07-15','Demokrasi ve Millî Birlik Günü'],['08-30','Zafer Bayramı'],['10-28','Cumhuriyet Bayramı Arifesi',1],['10-29','Cumhuriyet Bayramı']];
+const _hc={};
+function holidaysOf(y){if(_hc[y])return _hc[y];const m={};
+  for(const [d,n,h] of FIXED)m[y+'-'+d]={n,half:!!h};
+  for(const [d,n,h] of (RELIGIOUS[y]||[])){const k=y+'-'+d;if(m[k]&&!m[k].half)m[k]={n:m[k].n+' / '+n,half:false};else m[k]={n,half:!!h}}
+  return _hc[y]=m}
+const hol=k=>holidaysOf(+k.slice(0,4))[k]||null;
+
+/* ---------- veri ---------- */
+const KEY='seyahatTakip.v1';
+function defaults(){return{v:1,settings:{name:'',sicil:'',gorev:'',plaka:'',guzergah:'',sebep:'',gunluk:1400},travel:{},izin:{},notes:{},rates:{},expenses:[],moves:[],opening:{amount:0,date:'',note:''}}}
+function normalize(s){const d=defaults();const o=Object.assign(d,s||{});o.settings=Object.assign(defaults().settings,(s||{}).settings||{});o.opening=Object.assign(defaults().opening,(s||{}).opening||{});
+  for(const k of['travel','izin','notes','rates'])if(!o[k]||typeof o[k]!=='object'||Array.isArray(o[k]))o[k]={};
+  for(const k of['expenses','moves'])if(!Array.isArray(o[k]))o[k]=[];return o}
+function load(){try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);if(s&&s.v)return normalize(s)}}catch(e){}
+  const s=normalize(JSON.parse(JSON.stringify(SEED)));try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}return s}
+const MIGRATIONS=[];
+function migrate(s){s.mig=Array.isArray(s.mig)?s.mig:[];let ch=false;for(const [id,f] of MIGRATIONS)if(!s.mig.includes(id)){f(s);s.mig.push(id);ch=true}if(ch)try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}return s}
+let S=migrate(load());
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Kaydedilemedi: '+e.message)}}
+
+const ui={tab:'home',ym:curYM(),mode:'tr'};
+
+/* ---------- hesaplar ---------- */
+const travelDays=ym=>Object.keys(S.travel).filter(k=>k.startsWith(ym)&&S.travel[k]).sort();
+const rateFor=ym=>S.rates[ym]!=null?S.rates[ym]:(+S.settings.gunluk||0);
+const monthExp=ym=>S.expenses.filter(e=>e.date&&e.date.startsWith(ym)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+const sum=(a,f)=>a.reduce((t,x)=>t+(+f(x)||0),0);
+const typeOf=k=>TYPES.find(t=>t.k===k)||{k,l:k,form:'DİĞER'};
+function ledger(){
+  const od=S.opening.date||'';
+  const after=d=>!od||(d&&d>od);
+  const exps=S.expenses.filter(e=>after(e.date));
+  const avs=S.moves.filter(m=>m.type==='avans'&&after(m.date));
+  const ias=S.moves.filter(m=>m.type==='iade'&&after(m.date));
+  const open=+S.opening.amount||0;
+  const tAv=sum(avs,m=>m.amount),tIa=sum(ias,m=>m.amount),tEx=sum(exps,e=>e.amount);
+  const bal=Math.round((open+tAv-tIa-tEx)*100)/100;
+  const draft=sum(exps.filter(e=>e.status!=='gonderildi'),e=>e.amount);
+  const rows=[];
+  for(const e of exps)rows.push({date:e.date,desc:typeOf(e.tur).l.split(' (')[0]+' – '+(e.unvan||''),amt:-e.amount,kind:'exp',id:e.id});
+  for(const m of avs)rows.push({date:m.date,desc:'Şirketten avans / havale'+(m.note?' – '+m.note:''),amt:m.amount,kind:'mv',id:m.id});
+  for(const m of ias)rows.push({date:m.date,desc:'Şirkete iade'+(m.note?' – '+m.note:''),amt:-m.amount,kind:'mv',id:m.id});
+  rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.amt>b.amt?-1:1));
+  let run=open;for(const r of rows){run=Math.round((run+r.amt)*100)/100;r.run=run}
+  const ignored=S.expenses.length-exps.length;
+  return{open,tAv,tIa,tEx,bal,draft,rows,ignored}}
+
+/* ---------- arayüz ---------- */
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2600)}
+function openSheet(html){$('#sheetBody').innerHTML='<div class="grab"></div>'+html;$('#sheet').classList.add('open')}
+function closeSheet(){$('#sheet').classList.remove('open');$('#sheetBody').innerHTML=''}
+function askConfirm(msg,yesLabel,fn,danger){ACT._confirm=fn;openSheet(`<h2>Emin misin?</h2><p>${esc(msg)}</p><div class="grid2"><button class="btn sec" data-act="closeSheet">Vazgeç</button><button class="btn ${danger?'warn':''}" data-act="_confirmYes">${esc(yesLabel)}</button></div>`)}
+window.appBack=function(){if($('#sheet').classList.contains('open')){closeSheet();return true}if(ui.tab!=='home'){go('home');return true}return false};
+
+function go(tab){ui.tab=tab;render();window.scrollTo(0,0)}
+function render(){
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===ui.tab));
+  const sub={home:'Özet',cal:'Seyahat takvimi',exp:'Masraflar',bal:'Avans / bakiye',set:'Ayarlar'}[ui.tab];
+  $('#hTitle').textContent=S.settings.name?('Merhaba, '+S.settings.name.split(' ')[0]):'Seyahat Takip';
+  $('#hSub').textContent=sub;
+  $('#view').innerHTML=({home:vHome,cal:vCal,exp:vExp,bal:vBal,set:vSet})[ui.tab]();
+}
+const monthNav=()=>`<div class="monthnav"><button data-act="ym" data-d="-1">‹</button><b>${ymLabel(ui.ym)}</b><button data-act="ym" data-d="1">›</button></div>`;
+
+function balCard(L,compact){
+  const b=L.bal;
+  if(Math.abs(b)<0.005)return`<div class="status ze" data-act="tab" data-tab="bal"><div class="lbl">HESAP KAPALI</div><div class="big">0,00 TL</div><p>Şirketle aranızda açık bakiye yok.</p></div>`;
+  if(b>0)return`<div class="status bo" data-act="tab" data-tab="bal"><div class="lbl">BORÇLUSUN · ELİNDE AVANS VAR</div><div class="big">${tl(b)}</div>${compact?'':`<p>Bu tutar şirketin parası. Sonraki seyahat harcamalarını bundan düşebilirsin; harcanmazsa iade edilir.</p>`}</div>`;
+  return`<div class="status al" data-act="tab" data-tab="bal"><div class="lbl">ALACAKLISIN</div><div class="big">${tl(-b)}</div>${compact?'':`<p>Avansın üzerinde harcama yaptın. Şirket sana bu tutarı ödeyecek.</p>`}</div>`}
+
+function vHome(){
+  const ym=curYM(),t=todayK(),days=travelDays(ym),rate=rateFor(ym),L=ledger();
+  const me=monthExp(ym),draftN=me.filter(e=>e.status!=='gonderildi').length;
+  const y=+ym.slice(0,4);
+  const counts=MONTHS.map((_,i)=>travelDays(y+'-'+pad(i+1)).length);
+  const mx=Math.max(1,...counts);
+  const yearTotal=MONTHS.reduce((s,_,i)=>s+counts[i]*rateFor(y+'-'+pad(i+1)),0);
+  const on=!!S.travel[t];
+  const prev=addYM(ym,-1);
+  return`
+  <div class="card">
+    <div class="row"><h3 style="margin:0">${ymLabel(ym)} · Harcırah</h3><span class="mut">${fmt(rate)} TL/gün</span></div>
+    <div class="row" style="margin-top:8px;align-items:flex-end"><div><div class="big">${days.length} gün</div><div class="mut">seyahat</div></div>
+    <div style="text-align:right"><div class="mid">${tl(days.length*rate)}</div><div class="mut">bu ayki harcırah</div></div></div>
+    <button class="btn ${on?'ok':''}" data-act="toggleToday">${on?'✓ Bugün seyahatte olarak işaretli':'✈️  Bugün seyahatteyim'}</button>
+  </div>
+  ${balCard(L,true)}
+  <div class="card" data-act="tab" data-tab="exp">
+    <div class="row"><h3 style="margin:0">${ymLabel(ym)} · Masraflar</h3><span class="mut">${me.length} kalem</span></div>
+    <div class="mid" style="margin-top:6px">${tl(sum(me,e=>e.amount))}</div>
+    ${draftN?`<div class="badge b-t">${draftN} kalem henüz forma eklenmedi</div>`:''}
+  </div>
+  <div class="grid2" style="margin:0 12px">
+    <button class="btn sec" data-act="newExp">+ Masraf ekle</button>
+    <button class="btn sec" data-act="newMove" data-type="avans">+ Avans aldım</button>
+  </div>
+  <div class="card">
+    <h3>Ay sonu paylaşımı · ${ymName(prev)}</h3>
+    <div class="mut">Geçen ay: ${travelDays(prev).length} gün seyahat → ${tl(travelDays(prev).length*rateFor(prev))}</div>
+    <div class="grid2"><button class="btn" data-act="xMonth" data-ym="${prev}" data-how="share">📅 Takvim Excel</button><button class="btn" data-act="xForm" data-ym="${prev}" data-how="share">🧾 Masraf formu</button></div>
+    <button class="btn ghost" data-act="txtMonth" data-ym="${prev}">💬 Mesaj olarak gönder</button>
+  </div>
+  <div class="card">
+    <div class="row"><h3 style="margin:0">${y} seyahat günleri</h3><span class="mut">${counts.reduce((a,b)=>a+b,0)} gün · ${tl(yearTotal)}</span></div>
+    <div class="bars" style="margin-top:20px">${counts.map((c,i)=>`<div class="${i===+ym.slice(5)-1?'cur':''}" style="height:${Math.round(c/mx*100)}%" data-act="gotoMonth" data-ym="${y}-${pad(i+1)}"><span>${c||''}</span></div>`).join('')}</div>
+    <div class="blab">${MONTHS.map(m=>`<span>${m.slice(0,3)}</span>`).join('')}</div>
+  </div>`}
+
+function vCal(){
+  const ym=ui.ym,n=daysIn(ym),first=ym+'-01',off=(dow(first)+6)%7,t=todayK();
+  let cells=['Pt','Sa','Ça','Pe','Cu','Ct','Pz'].map(h=>`<div class="h">${h}</div>`).join('');
+  for(let i=0;i<off;i++)cells+='<div class="d x"></div>';
+  for(let d=1;d<=n;d++){const k=ym+'-'+pad(d),h=hol(k),w=dow(k);
+    const cls=['d'];if(w===0||w===6)cls.push('we');if(h)cls.push(h.half?'half':'hol');if(S.izin[k])cls.push('iz');if(S.travel[k])cls.push('tr');if(k===t)cls.push('today');
+    const tag=S.izin[k]?'İZİN':h?(h.half?'½':'TATİL'):'';
+    cells+=`<div class="${cls.join(' ')}" data-act="day" data-k="${k}"><div class="n">${d}</div>${tag?`<div class="tag">${tag}</div>`:''}${S.notes[k]?`<div class="nt">${esc(S.notes[k])}</div>`:''}</div>`}
+  const days=travelDays(ym),rate=rateFor(ym);
+  const hs=[];for(let d=1;d<=n;d++){const k=ym+'-'+pad(d),h=hol(k);if(h)hs.push(`<div class="stat"><span>${d} ${MONTHS[+ym.slice(5)-1]} ${DAYS[dow(k)]}</span><span class="mut">${esc(h.n)}${h.half?' (yarım gün)':''}</span></div>`)}
+  const izN=Object.keys(S.izin).filter(k=>k.startsWith(ym)&&S.izin[k]).length;
+  const hints={tr:'Bir güne dokun → sarı (seyahat) olur, tekrar dokun → kaldırılır.',iz:'Bir güne dokun → izin günü olarak işaretlenir.',dt:'Bir güne dokun → seyahat, izin ve yer/not birlikte düzenlenir.'};
+  return`${monthNav()}
+  <div class="chips"><button class="chip ${ui.mode==='tr'?'on':''}" data-act="mode" data-m="tr">✈️ Seyahat</button><button class="chip ${ui.mode==='iz'?'on':''}" data-act="mode" data-m="iz">🏖️ İzin</button><button class="chip ${ui.mode==='dt'?'on':''}" data-act="mode" data-m="dt">📝 Detay / Not</button></div>
+  <div class="hint">${hints[ui.mode]}</div>
+  <div class="cal">${cells}</div>
+  <div class="legend"><span><i style="background:var(--yel)"></i>Seyahat</span><span><i style="background:var(--grnl);border:1px solid #b7dc95"></i>Resmi tatil</span><span><i style="background:#dcebfa;border:1px solid var(--blu)"></i>İzin</span></div>
+  <div class="card">
+    <div class="stat"><span>Seyahat günü</span><b class="mid">${days.length}</b></div>
+    <div class="stat"><span>Günlük harcırah (TL)</span><input inputmode="decimal" data-chg="rate" value="${fmt(rate)}"></div>
+    <div class="stat"><span><b>Toplam harcırah</b></span><b class="mid">${tl(days.length*rate)}</b></div>
+    ${izN?`<div class="mut" style="margin-top:6px">${izN} izin günü işaretli. İzin/tatil gününde seyahat edilse de harcırah aynı sayılır.</div>`:''}
+    <div class="grid2"><button class="btn" data-act="xMonth" data-ym="${ym}" data-how="share">📤 Paylaş</button><button class="btn sec" data-act="xMonth" data-ym="${ym}" data-how="save">⬇️ İndir</button></div>
+    <div class="mut" style="text-align:center;margin-top:6px">Dosya: <b>${ymName(ym)}.xlsx</b> · sayfa adı ${ymName(ym)}</div>
+    <button class="btn ghost" data-act="txtMonth" data-ym="${ym}">💬 Mesaj olarak gönder</button>
+  </div>
+  ${hs.length?`<div class="card"><h3>Bu ayın resmi tatilleri</h3>${hs.join('')}</div>`:''}`}
+
+function vExp(){
+  const ym=ui.ym,me=monthExp(ym),tot=sum(me,e=>e.amount);
+  const byForm={};for(const e of me){const f=typeOf(e.tur).form;byForm[f]=(byForm[f]||0)+e.amount}
+  const list=me.length?me.map(e=>{const d=e.date;return`<div class="exp" data-act="editExp" data-id="${e.id}">
+    <div class="dt"><b>${+d.slice(8,10)}</b><span>${DAYS[dow(d)].slice(0,3)}</span></div>
+    <div class="mi"><div class="u">${esc(e.unvan||typeOf(e.tur).l)}</div><div class="f">${esc(typeOf(e.tur).l.split(' (')[0])}${e.fis?' · '+esc(e.fis):''}</div></div>
+    <div class="am">${tl(e.amount)}<br><span class="badge ${e.status==='gonderildi'?'b-g':'b-t'}">${e.status==='gonderildi'?'Forma eklendi':'Taslak'}</span></div></div>`}).join(''):'<div class="empty">Bu ay için masraf yok.<br>Sağ alttaki + ile ekle.</div>';
+  return`${monthNav()}
+  <div class="card"><div class="row"><h3 style="margin:0">Toplam</h3><span class="mid">${tl(tot)}</span></div>
+   <div class="catchips">${['KONAKLAMA','ULAŞIM','YEMEK','DİĞER'].map(f=>`<span>${f}: <b>${fmt(byForm[f]||0)}</b></span>`).join('')}</div></div>
+  <div class="card" style="padding-top:4px;padding-bottom:4px">${list}</div>
+  <div class="card"><h3>Seyahat / Harcama Formu · ${ymName(ym)}</h3>
+   <div class="mut">Şirket formundaki düzende Excel üretir: kalem toplamları, avans, iade/ödenecek tutar ve masraf listesi. Araç giderleri formda DİĞER satırına yazılır.</div>
+   <div class="grid2"><button class="btn" data-act="xForm" data-ym="${ym}" data-how="share">📤 Paylaş</button><button class="btn sec" data-act="xForm" data-ym="${ym}" data-how="save">⬇️ İndir</button></div>
+   ${me.some(e=>e.status!=='gonderildi')?`<button class="btn ghost" data-act="markSent" data-ym="${ym}">✓ Bu ayın tümünü "forma eklendi" yap</button>`:''}
+  </div>
+  <button class="fab" data-act="newExp">+</button>`}
+
+function vBal(){
+  const L=ledger();
+  const o=S.opening;
+  const rows=L.rows.slice().reverse().map(r=>`<div class="mv" data-act="${r.kind==='exp'?'editExp':'editMove'}" data-id="${r.id}"><div><div>${esc(r.desc)}</div><div class="mut">${trDate(r.date)}</div></div><div class="a"><span class="${r.amt>=0?'pos':'neg'}">${r.amt>=0?'+':'−'}${fmt(Math.abs(r.amt))}</span><small>${r.run>=0?'borç ':'alacak '}${fmt(Math.abs(r.run))}</small></div></div>`).join('');
+  let advice='';
+  if(L.bal>0.004)advice=`Elinde <b>${tl(L.bal)}</b> şirket avansı var. Sonraki seyahatlerde bu tutara kadar harcamayı avanstan karşılarsın; aşarsan fark sana ödenir. Ay sonunda harcanmayan kısım için iade istenebilir.`;
+  else if(L.bal<-0.004)advice=`Şirketin sana <b>${tl(-L.bal)}</b> ödemesi gerekiyor. Masraf formunu gönderdiysen ödeme ya da yeni avans gelince <b>"Avans / havale aldım"</b> ile kaydet; bakiye kendiliğinden düşer.`;
+  else advice='Bakiye sıfır. Yeni avans geldiğinde ya da masraf yaptığında buraya yansır.';
+  if(L.draft>0)advice+=`<br><br>⚠️ <b>${tl(L.draft)}</b> tutarında masraf henüz forma eklenmedi (taslak). Bakiyeye dahil edildi, formu göndermeyi unutma.`;
+  return`${balCard(L,false)}
+  <div class="card"><h3>Hesap özeti</h3><table class="tbl">
+   <tr><td>Açılış bakiyesi${o.date?' ('+trDate(o.date)+')':''}<div class="mut">${L.open>=0?'Borç (elindeki avans)':'Alacak'}</div></td><td>${fmt(Math.abs(L.open))}</td></tr>
+   <tr><td>+ Alınan avans / havale</td><td class="pos">${fmt(L.tAv)}</td></tr>
+   <tr><td>− Yazılan masraflar</td><td class="neg">${fmt(L.tEx)}</td></tr>
+   <tr><td>− Şirkete iade</td><td class="neg">${fmt(L.tIa)}</td></tr>
+   <tr class="tot"><td>${L.bal>0.004?'Borç (elindeki avans)':L.bal<-0.004?'Alacak (sana ödenecek)':'Bakiye'}</td><td>${tl(Math.abs(L.bal))}</td></tr></table>
+   ${L.ignored?`<div class="mut" style="margin-top:6px">${L.ignored} masraf kaydı açılış tarihinden önce olduğu için bakiyeye katılmadı (açılış bakiyesinin içinde sayılır).</div>`:''}
+  </div>
+  <div class="card"><h3>Ne yapmalıyım?</h3><div style="line-height:1.5">${advice}</div></div>
+  <div class="grid2" style="margin:0 12px"><button class="btn" data-act="newMove" data-type="avans">+ Avans / havale aldım</button><button class="btn sec" data-act="newMove" data-type="iade">− Şirkete iade ettim</button></div>
+  <div style="margin:0 12px"><button class="btn ghost" data-act="editOpening">Açılış bakiyesini düzenle</button><button class="btn ghost" data-act="xLedger">📊 Hesap dökümünü Excel paylaş</button></div>
+  <div class="card"><h3>Hareketler</h3>${rows||'<div class="empty">Henüz hareket yok.</div>'}</div>`}
+
+function vSet(){const s=S.settings;
+  const f=(k,l,ph='')=>`<label>${l}</label><input data-set="${k}" value="${esc(s[k])}" placeholder="${esc(ph)}">`;
+  return`<div class="card"><h3>Kişisel bilgiler (forma yazılır)</h3>
+   ${f('name','Ad Soyad')}${f('sicil','Sicil No')}${f('gorev','Görevi')}${f('plaka','Araç plakası')}${f('guzergah','Gidilen yer / yerler (varsayılan)')}${f('sebep','Seyahat / harcama sebebi (varsayılan)')}${f('takvimBaslik','Takvim başlığı ({YIL} yerine yıl yazılır)','SSH MÜDÜRLÜĞÜ {YIL} YILI BÖLGE TEKNİK SORUMLUSU SEYAHAT TAKVİMİ')}
+   <label>Varsayılan günlük harcırah (TL)</label><input data-set="gunluk" inputmode="decimal" value="${fmt(s.gunluk)}">
+   <div class="mut" style="margin-top:6px">Bir ayın tutarını değiştirmek için Takvim ekranındaki "Günlük harcırah" kutusunu kullan; sadece o ay değişir.</div>
+   <button class="btn" data-act="saveSettings">Kaydet</button></div>
+  <div class="card"><h3>Yedekleme</h3>
+   <div class="mut">Uygulama verisi telefonda saklanır. Uygulamayı silmeden önce ya da ara ara yedek al.</div>
+   <button class="btn sec" data-act="backup">📤 Yedek al (paylaş)</button>
+   <button class="btn sec" data-act="backupSave">⬇️ Yedeği indir</button>
+   <button class="btn ghost" data-act="restore">📥 Yedekten geri yükle</button></div>
+  <div class="card"><h3>Güncelleme</h3>
+   <div class="mut" id="surumBilgi">Ekran sürümü ${UI_AD}${window.Android&&Android.surum?' · uygulama çekirdeği '+JSON.parse(Android.surum()).kabuk:''}</div>
+   <button class="btn sec" data-act="guncelle">🔄 Güncellemeleri kontrol et</button></div>
+  <div class="card"><h3>Sıfırla</h3><button class="btn warn" data-act="reset">Tüm verileri sil</button></div>
+  <div class="mut" style="text-align:center;margin:10px">Seyahat Takip ${UI_AD}</div>`}
+
+/* ---------- sayfa formları ---------- */
+function expForm(e){const isNew=!e;e=e||{date:(todayK().startsWith(ui.ym)?todayK():ui.ym+'-01'),tur:'KONAKLAMA',fis:'',unvan:'',amount:'',status:'taslak',note:''};
+  const unv=[...new Set(S.expenses.map(x=>x.unvan).filter(Boolean))].slice(-60);
+  openSheet(`<h2>${isNew?'Yeni masraf':'Masrafı düzenle'}</h2>
+  <label>Tarih</label><input type="date" id="fDate" value="${e.date}">
+  <label>Harcama türü</label><select id="fTur">${TYPES.map(t=>`<option value="${t.k}" ${t.k===e.tur?'selected':''}>${t.l}</option>`).join('')}${TYPES.some(t=>t.k===e.tur)?'':`<option selected value="${esc(e.tur)}">${esc(e.tur)}</option>`}</select>
+  <label>Tutar (TL)</label><input id="fAmt" inputmode="decimal" placeholder="0,00" value="${e.amount!==''?fmt(e.amount):''}">
+  <label>Fatura / fiş unvanı (otel, istasyon…)</label><input id="fUnv" list="unvList" value="${esc(e.unvan)}" placeholder="Örn. Ramada Hotel Isparta"><datalist id="unvList">${unv.map(u=>`<option value="${esc(u)}">`).join('')}</datalist>
+  <label>Fatura / fiş no</label><input id="fFis" value="${esc(e.fis)}" placeholder="Örn. HRF2026000006311">
+  <label>Durum</label><div class="seg" id="fSt"><button class="${e.status!=='gonderildi'?'on':''}" data-act="seg" data-v="taslak">Taslak</button><button class="${e.status==='gonderildi'?'on':''}" data-act="seg" data-v="gonderildi">Forma eklendi</button></div>
+  <button class="btn" data-act="saveExp" data-id="${isNew?'':e.id}">Kaydet</button>
+  ${isNew?'':`<button class="btn warn" data-act="delExp" data-id="${e.id}">Sil</button>`}
+  <button class="btn sec" data-act="closeSheet">Vazgeç</button>`)}
+
+function moveForm(m,type){const isNew=!m;m=m||{type,date:todayK(),amount:'',note:''};
+  const av=m.type==='avans';
+  openSheet(`<h2>${av?'Şirketten avans / havale':'Şirkete iade'}</h2>
+  <div class="mut">${av?'Şirketin hesabına yatırdığı avans ya da masraf ödemesi. Elindeki avansı artırır / alacağını kapatır.':'Kullanılmayan avansı şirkete geri ödediysen kaydet.'}</div>
+  <label>Tarih</label><input type="date" id="mDate" value="${m.date}">
+  <label>Tutar (TL)</label><input id="mAmt" inputmode="decimal" placeholder="0,00" value="${m.amount!==''?fmt(m.amount):''}">
+  <label>Açıklama</label><input id="mNote" value="${esc(m.note)}" placeholder="${av?'Örn. Aralık avansı':'Örn. EFT iade'}">
+  <button class="btn" data-act="saveMove" data-type="${m.type}" data-id="${isNew?'':m.id}">Kaydet</button>
+  ${isNew?'':`<button class="btn warn" data-act="delMove" data-id="${m.id}">Sil</button>`}
+  <button class="btn sec" data-act="closeSheet">Vazgeç</button>`)}
+
+function openingForm(){const o=S.opening;const borc=(+o.amount||0)>=0;
+  openSheet(`<h2>Açılış bakiyesi</h2>
+  <div class="mut">Muhasebenin cari hesap ekstresindeki son bakiyeyi gir. Bu tarihten <b>sonraki</b> masraf, avans ve iadeler bakiyeye eklenir.</div>
+  <label>Yön</label><div class="seg" id="oDir"><button class="${borc?'on':''}" data-act="seg" data-v="borc">Borçluyum (avans bende)</button><button class="${!borc?'on':''}" data-act="seg" data-v="alacak">Alacaklıyım</button></div>
+  <label>Tutar (TL)</label><input id="oAmt" inputmode="decimal" value="${fmt(Math.abs(+o.amount||0))}">
+  <label>Ekstre tarihi</label><input type="date" id="oDate" value="${o.date||todayK()}">
+  <label>Not</label><input id="oNote" value="${esc(o.note)}">
+  <button class="btn" data-act="saveOpening">Kaydet</button><button class="btn sec" data-act="closeSheet">Vazgeç</button>`)}
+
+function dayForm(k){const h=hol(k);
+  openSheet(`<h2>${+k.slice(8,10)} ${MONTHS[+k.slice(5,7)-1]} ${k.slice(0,4)} · ${DAYS[dow(k)]}</h2>
+  ${h?`<div class="mut">🎉 ${esc(h.n)}${h.half?' (yarım gün)':''}</div>`:''}
+  <label class="tog">✈️ Seyahatteydim<input type="checkbox" id="dTr" ${S.travel[k]?'checked':''}></label>
+  <label class="tog">🏖️ İzinliydim<input type="checkbox" id="dIz" ${S.izin[k]?'checked':''}></label>
+  <label>Yer / not (ör. Isparta – bayi ziyareti)</label><input id="dNote" value="${esc(S.notes[k]||'')}">
+  <button class="btn" data-act="saveDay" data-k="${k}">Kaydet</button><button class="btn sec" data-act="closeSheet">Vazgeç</button>`)}
+
+/* ---------- XLSX üretici ---------- */
+const XL=(()=>{
+  const x=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
+  const col=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+  const ref=(r,c)=>col(c)+(r+1);
+  const BORDER='<border><left style="thin"><color rgb="FF808080"/></left><right style="thin"><color rgb="FF808080"/></right><top style="thin"><color rgb="FF808080"/></top><bottom style="thin"><color rgb="FF808080"/></bottom><diagonal/></border>';
+  function serial(k){return(Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10))-Date.UTC(1899,11,30))/86400000}
+  class Book{
+    constructor(){this.sheets=[];this.fonts=['<font><sz val="11"/><name val="Calibri"/><family val="2"/></font>'];this.fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'];this.borders=['<border><left/><right/><top/><bottom/><diagonal/></border>'];this.fmts=[];this.xfs=['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'];this.cache={}}
+    _i(a,v){let i=a.indexOf(v);if(i<0){a.push(v);i=a.length-1}return i}
+    st(o){o=o||{};const key=JSON.stringify(o);if(this.cache[key]!=null)return this.cache[key];
+      const fo=this._i(this.fonts,`<font>${o.b?'<b/>':''}${o.i?'<i/>':''}<sz val="${o.sz||11}"/>${o.color?`<color rgb="${o.color}"/>`:''}<name val="${o.font||'Calibri'}"/><family val="2"/></font>`);
+      const fi=o.fill?this._i(this.fills,`<fill><patternFill patternType="solid"><fgColor rgb="${o.fill}"/><bgColor indexed="64"/></patternFill></fill>`):0;
+      let bo=0;if(o.bd&&typeof o.bd==='object'){const sd=(t,v)=>v?`<${t} style="${v}"><color auto="1"/></${t}>`:`<${t}/>`;bo=this._i(this.borders,`<border>${sd('left',o.bd.l)}${sd('right',o.bd.r)}${sd('top',o.bd.t)}${sd('bottom',o.bd.b)}<diagonal/></border>`)}else if(o.bd)bo=this._i(this.borders,BORDER);
+      let nf=0;if(o.fmt){const i=this._i(this.fmts,o.fmt);nf=164+i}
+      const al=(o.h||o.v||o.wrap||o.shrink)?`<alignment${o.h?` horizontal="${o.h}"`:''} vertical="${o.v||'center'}"${o.wrap?' wrapText="1"':''}${o.shrink?' shrinkToFit="1"':''}/>`:'';
+      const xf=`<xf numFmtId="${nf}" fontId="${fo}" fillId="${fi}" borderId="${bo}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"${al?` applyAlignment="1">${al}</xf>`:'/>'}`;
+      return this.cache[key]=this._i(this.xfs,xf)}
+    sheet(name){const sh={name:name.replace(/[\[\]\*\?\/\\:]/g,' ').slice(0,31),cells:{},merges:[],cols:{},heights:{},fit:false,landscape:false,
+      set(r,c,v,s){this.cells[r+','+c]={r,c,v,s};return this},
+      merge(r1,c1,r2,c2,s){this.merges.push(ref(r1,c1)+':'+ref(r2,c2));if(s!=null)for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++){const k=r+','+c;if(!this.cells[k])this.cells[k]={r,c,v:null,s}}return this},
+      width(c,w){this.cols[c]=w;return this},height(r,h){this.heights[r]=h;return this}};
+      this.sheets.push(sh);return sh}
+    _sheetXml(sh){
+      const rows={};for(const k in sh.cells){const c=sh.cells[k];(rows[c.r]=rows[c.r]||[]).push(c)}
+      const rk=Object.keys(rows).map(Number).sort((a,b)=>a-b);
+      let sd='';for(const r of rk){const cs=rows[r].sort((a,b)=>a.c-b.c);
+        sd+=`<row r="${r+1}"${sh.heights[r]?` ht="${sh.heights[r]}" customHeight="1"`:''}>`;
+        for(const c of cs){const R=ref(c.r,c.c),S=c.s!=null?` s="${c.s}"`:'';const v=c.v;
+          if(v==null||v==='')sd+=`<c r="${R}"${S}/>`;
+          else if(typeof v==='number')sd+=`<c r="${R}"${S}><v>${v}</v></c>`;
+          else if(typeof v==='object'&&v.f!=null)sd+=`<c r="${R}"${S}><f>${x(v.f)}</f>${v.v!=null?`<v>${v.v}</v>`:''}</c>`;
+          else if(typeof v==='object'&&v.d)sd+=`<c r="${R}"${S}><v>${serial(v.d)}</v></c>`;
+          else sd+=`<c r="${R}"${S} t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`}
+        sd+='</row>'}
+      const ck=Object.keys(sh.cols).map(Number).sort((a,b)=>a-b);
+      const cols=ck.length?'<cols>'+ck.map(c=>`<col min="${c+1}" max="${c+1}" width="${sh.cols[c]}" customWidth="1"/>`).join('')+'</cols>':'';
+      return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${sh.fit?'<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>':''}<sheetViews><sheetView workbookViewId="0" zoomScaleNormal="100"/></sheetViews><sheetFormatPr defaultRowHeight="15"/>${cols}<sheetData>${sd}</sheetData>${sh.merges.length?`<mergeCells count="${sh.merges.length}">${sh.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="${sh.landscape?'landscape':'portrait'}"${sh.fit?' fitToWidth="1" fitToHeight="0"':''}/></worksheet>`}
+    build(){
+      const f={};const enc=fflate.strToU8;
+      const n=this.sheets.length;
+      f['[Content_Types].xml']=enc(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${this.sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`);
+      f['_rels/.rels']=enc(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`);
+      f['docProps/core.xml']=enc(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:creator>${x(S.settings.name||'Seyahat Takip')}</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().slice(0,19)}Z</dcterms:created></cp:coreProperties>`);
+      f['xl/workbook.xml']=enc(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>${this.sheets.map((s,i)=>`<sheet name="${x(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`);
+      f['xl/_rels/workbook.xml.rels']=enc(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${this.sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${n+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+      f['xl/styles.xml']=enc(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${this.fmts.length?`<numFmts count="${this.fmts.length}">${this.fmts.map((f,i)=>`<numFmt numFmtId="${164+i}" formatCode="${x(f)}"/>`).join('')}</numFmts>`:''}<fonts count="${this.fonts.length}">${this.fonts.join('')}</fonts><fills count="${this.fills.length}">${this.fills.join('')}</fills><borders count="${this.borders.length}">${this.borders.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${this.xfs.length}">${this.xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
+      this.sheets.forEach((s,i)=>f[`xl/worksheets/sheet${i+1}.xml`]=enc(this._sheetXml(s)));
+      return fflate.zipSync(f,{level:6})}
+  }
+  return{Book,col,ref}})();
+
+const C={YEL:'FFFFFF00',GRN:'FF92D050',GRNL:'FFE2F0D9',BLU:'FFBDD7EE',HDR:'FFD9E1F2',GRY:'FFF2F2F2',TTL:'FF1F4E79',WHT:'FFFFFFFF'};
+const MONEY='#,##0.00';const DATE='dd.mm.yyyy';
+
+function dayStatus(k){const h=hol(k),w=dow(k),tr=!!S.travel[k],iz=!!S.izin[k];
+  let txt,fill=null;
+  if(tr){txt='Seyahat';if(h)txt+=' ('+(h.half?'arife':'resmi tatil')+')';else if(iz)txt+=' (izin günü)';else if(w===0||w===6)txt+=' (hafta sonu)';fill=C.YEL}
+  else if(h){txt=h.half?'Arife (yarım gün)':'Resmi tatil';fill=h.half?C.GRNL:C.GRN}
+  else if(iz){txt='İzin';fill=C.BLU}
+  else if(w===0||w===6){txt='Hafta sonu';fill=C.GRY}
+  else txt='Çalışma günü';
+  return{txt,fill,h}}
+
+function sheetMonth(B,ym){
+  const sh=B.sheet(ymName(ym)),n=daysIn(ym),rate=rateFor(ym),days=travelDays(ym);
+  sh.width(0,13).width(1,12).width(2,28).width(3,38);sh.fit=true;
+  sh.set(0,0,`${upTR(S.settings.gorev||'')} SEYAHAT TAKVİMİ – ${upTR(ymLabel(ym))}`.trim(),B.st({b:1,sz:13,h:'center',fill:C.HDR,bd:1})).merge(0,0,0,3,B.st({b:1,sz:13,h:'center',fill:C.HDR,bd:1}));sh.height(0,24);
+  sh.set(1,0,`Ad Soyad: ${S.settings.name||''}${S.settings.sicil?'   Sicil: '+S.settings.sicil:''}`,B.st({i:1})).merge(1,0,1,3);
+  const hs=B.st({b:1,fill:C.GRY,bd:1,h:'center'});
+  ['Tarih','Gün','Durum','Yer / Not'].forEach((t,i)=>sh.set(3,i,t,hs));
+  for(let d=1;d<=n;d++){const k=ym+'-'+pad(d),st=dayStatus(k),r=3+d;
+    const o={bd:1,fill:st.fill||undefined};if(!st.fill)delete o.fill;
+    sh.set(r,0,{d:k},B.st(Object.assign({fmt:DATE,h:'center'},o)));
+    sh.set(r,1,DAYS[dow(k)],B.st(o));
+    sh.set(r,2,st.txt+(st.h&&!S.travel[k]?'':''),B.st(Object.assign({b:S.travel[k]?1:0},o)));
+    const note=[S.notes[k]||'',st.h?st.h.n:''].filter(Boolean).join(' · ');
+    sh.set(r,3,note,B.st(o))}
+  const last=3+n,r0=last+2;
+  const L=B.st({b:1,bd:1,fill:C.HDR}),V=B.st({b:1,bd:1,h:'right'}),VM=B.st({b:1,bd:1,fmt:MONEY,h:'right'});
+  sh.set(r0,0,'Seyahat günü sayısı',L).merge(r0,0,r0,2,L);sh.set(r0,3,{f:`COUNTIF(C5:C${last+1},"Seyahat*")`,v:days.length},V);
+  sh.set(r0+1,0,'Günlük harcırah (TL)',L).merge(r0+1,0,r0+1,2,L);sh.set(r0+1,3,rate,VM);
+  sh.set(r0+2,0,'Toplam harcırah (TL)',L).merge(r0+2,0,r0+2,2,L);sh.set(r0+2,3,{f:`D${r0+1}*D${r0+2}`,v:days.length*rate},B.st({b:1,bd:1,fmt:MONEY,h:'right',fill:C.YEL}));
+  sh.set(r0+4,0,'',B.st({fill:C.YEL,bd:1}));sh.set(r0+4,1,'Seyahat günü');
+  sh.set(r0+5,0,'',B.st({fill:C.GRN,bd:1}));sh.set(r0+5,1,'Resmi tatil / bayram');
+  sh.set(r0+6,0,'',B.st({fill:C.BLU,bd:1}));sh.set(r0+6,1,'İzin');
+  sh.set(r0+7,0,'Seyahat günleri: '+(days.map(k=>+k.slice(8)).join(', ')||'-'),B.st({i:1})).merge(r0+7,0,r0+7,3);
+  return sh}
+
+
+function holShort(k,h){const m=/(\d)\. gün/.exec(h.n);if(m)return'('+m[1]+'.gün)';
+  if(/Arifesi/.test(h.n))return'('+h.n.split(' ')[0]+' arefe)';
+  return'('+(+k.slice(8,10))+' '+MONTHS[+k.slice(5,7)-1]+')'}
+function sheetTakvim(B,ym){
+  const y=+ym.slice(0,4),uptoM=+ym.slice(5);
+  const sh=B.sheet(ymName(ym));sh.fit=true;
+  const W=[3,12.6640625,12.6640625,12.6640625,12.6640625,12.6640625,12.6640625,17.33203125,14.44140625,12.6640625,14,12.6640625,12.6640625,3];
+  W.forEach((w,i)=>sh.width(i,w));
+  sh.height(0,15);sh.height(1,50.1);sh.height(2,18.75);for(let r=3;r<=33;r++)sh.height(r,15);
+  const title=(S.settings.takvimBaslik||'SSH MÜDÜRLÜĞÜ {YIL} YILI BÖLGE TEKNİK SORUMLUSU SEYAHAT TAKVİMİ').replace(/\{YIL\}/g,y);
+  const T=B.st({b:1,sz:14,color:'FFFF0000',h:'center',bd:{l:'thick',r:'thick',t:'thick',b:'medium'}});
+  sh.set(1,0,upTR(title),T).merge(1,0,1,13,T);
+  const HD=(l,r)=>B.st({b:1,sz:12,h:'center',bd:{l,r,t:'medium',b:'medium'}});
+  sh.set(2,0,'',HD('thick','medium'));sh.set(2,13,'',HD('medium','thick'));
+  MONTHS.forEach((m,i)=>sh.set(2,i+1,upTR(m),HD('medium','medium')));
+  const YEL='FFFFFF00',BLUE='FF5B9BD5',GREEN='FF92D050',AREFE='FFFBE5D6',WHITE='FFFFFFFF';
+  for(let d=1;d<=31;d++){const r=2+d,tb=d===1?'medium':'thin',bb=d===31?'thick':'thin';
+    sh.set(r,0,d,B.st({font:'Arial',sz:8,h:'center',bd:{l:'thick',r:'medium',t:tb,b:bb}}));
+    sh.set(r,13,d,B.st({font:'Arial',sz:8,h:'center',bd:{l:'medium',r:'thick',t:tb,b:bb}}));
+    for(let m=1;m<=12;m++){const k=y+'-'+pad(m)+'-'+pad(d);
+      const bd={l:m===1?'medium':'thin',r:m===12?'medium':'thin',t:tb,b:bb};
+      if(d>daysIn(y+'-'+pad(m))){sh.set(r,m,'',B.st({font:'Arial',sz:8,fill:WHITE,bd}));continue}
+      const h=hol(k),w=dow(k);let txt=DAYS[w],fill=WHITE;
+      if(h)txt+=' '+holShort(k,h);
+      if(S.izin[k])txt+=' (İzin)';
+      if(S.travel[k])fill=YEL;else if(h)fill=h.half?AREFE:GREEN;else if(w===0||w===6)fill=BLUE;
+      sh.set(r,m,txt,B.st({font:'Arial',sz:8,h:'center',shrink:1,fill,bd}))}}
+  const box=(r1,c1,r2,c2,text,fill,nob)=>{sh.merges.push(XL.ref(r1,c1)+':'+XL.ref(r2,c2));
+    for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++){const bd={l:c===c1?'medium':null,r:c===c2?'medium':null,t:r===r1?'medium':null,b:r===r2?'medium':null};
+      sh.set(r,c,r===r1&&c===c1?text:'',B.st(nob?{h:'center',v:'center',fill}:{h:'center',v:'center',fill,bd}))}};
+  box(35,5,36,7,'Bölge Teknik Sorumlusu Seyahat Takvimi',YEL);
+  box(37,5,38,7,'Resmi tatil günleri',BLUE);
+  box(39,5,39,7,'Bayram Tatil günleri',GREEN);
+  box(40,2,40,3,'SEYAHAT GÜNLERİ',YEL,1);
+  for(let m=1;m<=uptoM;m++){const r=41+m,big=m===uptoM,c=travelDays(y+'-'+pad(m)).length;
+    sh.set(r,2,MONTHS[m-1],B.st(big?{sz:16,h:'center'}:{}));sh.set(r,3,c,B.st({sz:big?16:11,h:'center'}));if(big)sh.height(r,21)}
+  return sh}
+
+function sheetYear(B,y){
+  const sh=B.sheet(y+' Takvim');sh.fit=true;sh.landscape=true;
+  sh.width(0,5);for(let c=1;c<=12;c++)sh.width(c,13);sh.width(13,5);
+  const T=B.st({b:1,sz:13,h:'center',fill:C.HDR,bd:1});
+  sh.set(0,0,`${y} YILI ${upTR(S.settings.gorev||'')} SEYAHAT TAKVİMİ`,T).merge(0,0,0,13,T);sh.height(0,24);
+  const H=B.st({b:1,h:'center',bd:1,fill:C.GRY});
+  sh.set(1,0,'',H);sh.set(1,13,'',H);MONTHS.forEach((m,i)=>sh.set(1,i+1,upTR(m),H));
+  const N=B.st({b:1,h:'center',bd:1});
+  for(let d=1;d<=31;d++){const r=1+d;sh.set(r,0,d,N);sh.set(r,13,d,N);
+    for(let m=1;m<=12;m++){const ym=y+'-'+pad(m);
+      if(d>daysIn(ym)){sh.set(r,m,'',B.st({bd:1,fill:'FFBFBFBF'}));continue}
+      const k=ym+'-'+pad(d),h=hol(k);let fill=null;
+      if(S.travel[k])fill=C.YEL;else if(h)fill=h.half?C.GRNL:C.GRN;else if(S.izin[k])fill=C.BLU;
+      let txt=DAYS[dow(k)];if(h&&!h.half)txt+=' *';if(S.izin[k])txt+=' (İzin)';
+      const o={bd:1,h:'center',sz:10};if(fill)o.fill=fill;const w=dow(k);if(w===0||w===6)o.color='FFA3473A';
+      sh.set(r,m,txt,B.st(o))}}
+  let r=35;const L=B.st({b:1,bd:1,fill:C.HDR}),V=B.st({bd:1,h:'center'}),VM=B.st({bd:1,fmt:MONEY});
+  sh.set(r,1,'SEYAHAT GÜNLERİ',B.st({b:1,bd:1,fill:C.YEL,h:'center'})).merge(r,1,r,3,B.st({b:1,bd:1,fill:C.YEL,h:'center'}));r++;
+  sh.set(r,1,'Ay',L);sh.set(r,2,'Gün',L);sh.set(r,3,'Harcırah (TL)',L);r++;
+  const r1=r;let tg=0,tt=0;
+  MONTHS.forEach((m,i)=>{const ym=y+'-'+pad(i+1),c=travelDays(ym).length,t=c*rateFor(ym);tg+=c;tt+=t;
+    sh.set(r,1,m,B.st({bd:1}));sh.set(r,2,c,V);sh.set(r,3,t,VM);r++});
+  sh.set(r,1,'TOPLAM',L);sh.set(r,2,{f:`SUM(C${r1+1}:C${r})`,v:tg},B.st({b:1,bd:1,h:'center',fill:C.HDR}));sh.set(r,3,{f:`SUM(D${r1+1}:D${r})`,v:tt},B.st({b:1,bd:1,fmt:MONEY,fill:C.HDR}));
+  sh.set(35,5,'',B.st({fill:C.YEL,bd:1}));sh.set(35,6,'Seyahat günü');
+  sh.set(36,5,'',B.st({fill:C.GRN,bd:1}));sh.set(36,6,'Resmi tatil / bayram (*)');
+  sh.set(37,5,'',B.st({fill:C.BLU,bd:1}));sh.set(37,6,'İzin');
+  return sh}
+
+function sheetForm(B,ym){
+  const s=S.settings,me=monthExp(ym),days=travelDays(ym);
+  const sh=B.sheet(ymName(ym));sh.fit=true;
+  [24,18,22,30,14,16].forEach((w,i)=>sh.width(i,w));
+  const T=B.st({b:1,sz:14,h:'center',bd:1,fill:C.HDR});
+  sh.set(0,0,'S E Y A H A T  /  H A R C A M A    F O R M U',T).merge(0,0,0,5,T);sh.height(0,28);
+  const H=B.st({b:1,bd:1,fill:C.GRY,h:'center',wrap:1,sz:10}),V=B.st({bd:1,h:'center',wrap:1}),VD=B.st({bd:1,h:'center',fmt:DATE});
+  ['SİCİL NO','ADI SOYADI','GÖREVİ','GİDİLEN YER / YERLER','TARİH','SEYAHAT SÜRESİ'].forEach((t,i)=>sh.set(2,i,t,H));
+  sh.set(3,0,s.sicil||'',V);sh.set(3,1,s.name||'',V);sh.set(3,2,s.gorev||'',V);sh.set(3,3,s.guzergah||'',V);sh.set(3,4,{d:todayK()},VD);sh.set(3,5,days.length+' Gün',V);sh.height(3,32);
+  const LB=B.st({b:1,bd:1,fill:C.GRY,sz:10,wrap:1});
+  sh.set(4,0,'SEYAHAT / HARCAMA SEBEBİ',LB).merge(4,0,4,1,LB);sh.set(4,2,s.sebep||'',B.st({bd:1})).merge(4,2,4,5,B.st({bd:1}));
+  const st=days[0]||ym+'-01',en=days[days.length-1]||ym+'-'+pad(daysIn(ym));
+  sh.set(5,0,'SEYAHAT BAŞLANGIÇ TARİHİ',LB).merge(5,0,5,1,LB);sh.set(5,2,{d:st},VD);sh.set(5,3,'SEYAHAT BİTİŞ TARİHİ',LB);sh.set(5,4,{d:en},VD).merge(5,4,5,5,VD);
+  const av=sum(S.moves.filter(m=>m.type==='avans'&&m.date&&m.date.startsWith(ym)),m=>m.amount);
+  sh.set(6,0,'SEYAHAT EDİLEN ULAŞIM ARACI',LB).merge(6,0,6,1,LB);sh.set(6,2,s.plaka||'',V);sh.set(6,3,'AVANS ALINDI MI?',LB);sh.set(6,4,av>0?'EVET':'HAYIR',V).merge(6,4,6,5,V);
+  const by={};for(const e of me){const f=typeOf(e.tur).form;by[f]=(by[f]||0)+e.amount}
+  const tot=sum(me,e=>e.amount);
+  sh.set(8,0,'HARCAMA TÜRÜ',H).merge(8,0,8,1,H);sh.set(8,2,'HARCAMA TUTARI',H);
+  const L2=B.st({b:1,bd:1}),M=B.st({bd:1,fmt:MONEY}),MB=B.st({b:1,bd:1,fmt:MONEY,fill:C.HDR});
+  const lines=[['KONAKLAMA',by['KONAKLAMA']||0],['ULAŞIM',by['ULAŞIM']||0],['YEMEK',by['YEMEK']||0],['DİĞER',by['DİĞER']||0]];
+  lines.forEach(([l,v],i)=>{sh.set(9+i,0,l,L2).merge(9+i,0,9+i,1,L2);sh.set(9+i,2,v||null,M)});
+  const rowsF=[['TOPLAM',{f:'SUM(C10:C13)',v:tot},MB],['ALINAN AVANS TUTARI',av||null,M],['HARCAMA TOPLAMI',{f:'C14',v:tot},MB],['İADE EDİLECEK TUTAR',{f:'IF(C15>C16,C15-C16,0)',v:Math.max(av-tot,0)},M],['ÖDENECEK TUTAR (AVANSIN ÜZERİNDE HARCAMA YAPILDIYSA)',{f:'IF(C16>C15,C16-C15,0)',v:Math.max(tot-av,0)},MB]];
+  rowsF.forEach(([l,v,st],i)=>{const r=13+i;const lb=B.st({b:1,bd:1,wrap:1,sz:10});sh.set(r,0,l,lb).merge(r,0,r,1,lb);sh.set(r,2,v,st)});sh.height(17,30);
+  const NT=B.st({bd:1,wrap:1,sz:8,v:'top'});sh.set(8,3,FORM_NOTE,NT).merge(8,3,17,5,NT);
+  const SH=B.st({b:1,bd:1,h:'center',wrap:1,sz:9,fill:C.GRY});
+  sh.set(19,0,'SEYAHAT EDEN / HARCAMAYI YAPAN KİŞİ',SH);sh.set(19,1,'BÖLÜM AMİRİ',SH).merge(19,1,19,2,SH);sh.set(19,3,'MALİ İŞLER MÜDÜRÜ',SH);sh.set(19,4,'GENEL MÜDÜR',SH).merge(19,4,19,5,SH);sh.height(19,28);
+  const SB=B.st({bd:1,h:'center'});sh.set(20,0,s.name||'',SB);sh.set(20,1,'',SB).merge(20,1,20,2,SB);sh.set(20,3,'',SB);sh.set(20,4,'',SB).merge(20,4,20,5,SB);sh.height(20,36);
+  const SI=B.st({b:1,bd:1,h:'center',sz:9});sh.set(21,0,'İMZA',SI);sh.set(21,1,'İMZA',SI).merge(21,1,21,2,SI);sh.set(21,3,'İMZA',SI);sh.set(21,4,'İMZA',SI).merge(21,4,21,5,SI);
+  sh.set(23,0,'M A S R A F   L İ S T E S İ',T).merge(23,0,23,5,T);sh.height(23,24);
+  ['TARİH','FATURA / FİŞ NO','HARCAMA TÜRÜ','FATURA / FİŞ UNVANI','','HARCAMA TUTARI'].forEach((t,i)=>sh.set(24,i,t,H));sh.merge(24,3,24,4,H);
+  const rows=Math.max(me.length,12);const VL=B.st({bd:1,wrap:1,sz:10});
+  for(let i=0;i<rows;i++){const r=25+i,e=me[i];
+    sh.set(r,0,e?{d:e.date}:'',VD);sh.set(r,1,e?e.fis||'':'',B.st({bd:1,sz:10}));sh.set(r,2,e?e.tur:'',B.st({bd:1,sz:10}));sh.set(r,3,e?e.unvan||'':'',VL).merge(r,3,r,4,VL);sh.set(r,5,e?e.amount:null,M)}
+  const gr=25+rows;const GL=B.st({b:1,bd:1,h:'right',fill:C.HDR});
+  sh.set(gr,0,'GENEL TOPLAM',GL).merge(gr,0,gr,4,GL);sh.set(gr,5,{f:`SUM(F26:F${gr})`,v:tot},MB);
+  return sh}
+
+function sheetLedger(B){
+  const L=ledger(),sh=B.sheet('Hesap Özeti');sh.fit=true;
+  [12,52,16,16,18].forEach((w,i)=>sh.width(i,w));
+  const T=B.st({b:1,sz:13,h:'center',fill:C.HDR,bd:1});
+  sh.set(0,0,`AVANS / MASRAF HESAP ÖZETİ – ${S.settings.name||''} (${trDate(todayK())})`,T).merge(0,0,0,4,T);sh.height(0,24);
+  const H=B.st({b:1,bd:1,fill:C.GRY,h:'center'});['Tarih','Açıklama','Avans / Havale (+)','Masraf / İade (−)','Bakiye'].forEach((t,i)=>sh.set(2,i,t,H));
+  const D=B.st({bd:1,fmt:DATE,h:'center'}),Tx=B.st({bd:1}),M=B.st({bd:1,fmt:MONEY});
+  sh.set(3,0,S.opening.date?{d:S.opening.date}:'',D);sh.set(3,1,'Açılış bakiyesi'+(S.opening.note?' – '+S.opening.note:''),Tx);sh.set(3,2,L.open>0?L.open:null,M);sh.set(3,3,L.open<0?-L.open:null,M);sh.set(3,4,{f:'C4-D4',v:L.open},M);
+  L.rows.forEach((r,i)=>{const R=4+i;sh.set(R,0,{d:r.date},D);sh.set(R,1,r.desc,Tx);sh.set(R,2,r.amt>0?r.amt:null,M);sh.set(R,3,r.amt<0?-r.amt:null,M);sh.set(R,4,{f:`E${R}+C${R+1}-D${R+1}`,v:r.run},M)});
+  const e=4+L.rows.length+1;const LB=B.st({b:1,bd:1,fill:C.HDR});
+  sh.set(e,0,'SONUÇ',LB).merge(e,0,e,3,LB);
+  sh.set(e,0,L.bal>0.004?'SONUÇ: BORÇLU – elimdeki avans':L.bal<-0.004?'SONUÇ: ALACAKLI – şirketin ödeyeceği tutar':'SONUÇ: Hesap kapalı',LB);
+  sh.set(e,4,Math.abs(L.bal),B.st({b:1,bd:1,fmt:MONEY,fill:L.bal>0?'FFFCE4D6':'FFE2F0D9'}));
+  sh.set(e+1,0,'Bakiye sütunu: pozitif = şirkete borç (elde avans), negatif = şirketten alacak.',B.st({i:1,sz:9})).merge(e+1,0,e+1,4);
+  return sh}
+
+/* ---------- dosya / paylaşım ---------- */
+function b64(u8){let s='';const CH=0x8000;for(let i=0;i<u8.length;i+=CH)s+=String.fromCharCode.apply(null,u8.subarray(i,i+CH));return btoa(s)}
+const XLSX_MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+async function deliver(bytes,name,mime,how){
+  if(window.Android){
+    if(how==='save'){const r=Android.saveFile(b64(bytes),name,mime);toast(r||'Kaydedildi')}
+    else Android.shareFile(b64(bytes),name,mime);
+    return}
+  const blob=new Blob([bytes],{type:mime});
+  if(how!=='save'&&navigator.canShare){try{const file=new File([blob],name,{type:mime});if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast(name+' indirildi')}
+function shareText(t){if(window.Android)Android.shareText(t);else if(navigator.share)navigator.share({text:t}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(t);toast('Metin panoya kopyalandı')}}
+function monthText(ym){const d=travelDays(ym),r=rateFor(ym);
+  return`${ymLabel(ym)} seyahat bildirimi – ${S.settings.name||''}\nSeyahat günleri: ${d.map(k=>+k.slice(8)).join(', ')||'-'}\nToplam: ${d.length} gün × ${fmt(r)} TL = ${tl(d.length*r)}`}
+
+/* ---------- eylemler ---------- */
+const ACT={
+  tab:el=>go(el.dataset.tab),
+  ym:el=>{ui.ym=addYM(ui.ym,+el.dataset.d);render()},
+  gotoMonth:el=>{ui.ym=el.dataset.ym;go('cal')},
+  mode:el=>{ui.mode=el.dataset.m;render()},
+  closeSheet:()=>closeSheet(),
+  _confirmYes:()=>{const f=ACT._confirm;ACT._confirm=null;closeSheet();f&&f()},
+  seg:el=>{el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))},
+  toggleToday:()=>{const k=todayK();if(S.travel[k])delete S.travel[k];else S.travel[k]=1;save();render();toast(S.travel[k]?'Bugün seyahat günü olarak işaretlendi':'İşaret kaldırıldı')},
+  day:el=>{const k=el.dataset.k;
+    if(ui.mode==='tr'){if(S.travel[k])delete S.travel[k];else S.travel[k]=1;save();render()}
+    else if(ui.mode==='iz'){if(S.izin[k])delete S.izin[k];else S.izin[k]=1;save();render()}
+    else dayForm(k)},
+  saveDay:el=>{const k=el.dataset.k;if($('#dTr').checked)S.travel[k]=1;else delete S.travel[k];if($('#dIz').checked)S.izin[k]=1;else delete S.izin[k];
+    const n=$('#dNote').value.trim();if(n)S.notes[k]=n;else delete S.notes[k];save();closeSheet();render()},
+  newExp:()=>expForm(null),
+  editExp:el=>{const e=S.expenses.find(x=>x.id===el.dataset.id);if(e)expForm(e)},
+  saveExp:el=>{const amt=parseAmt($('#fAmt').value),date=$('#fDate').value;
+    if(!date){toast('Tarih seç');return}if(!(amt>0)){toast('Geçerli bir tutar gir');return}
+    const st=$('#fSt .on').dataset.v;
+    const o={date,tur:$('#fTur').value,fis:$('#fFis').value.trim(),unvan:$('#fUnv').value.trim(),amount:amt,status:st};
+    if(el.dataset.id){Object.assign(S.expenses.find(x=>x.id===el.dataset.id),o)}else{o.id=uid();S.expenses.push(o)}
+    save();closeSheet();ui.ym=date.slice(0,7);render();toast('Masraf kaydedildi')},
+  delExp:el=>askConfirm('Bu masraf kaydı silinsin mi?','Sil',()=>{S.expenses=S.expenses.filter(x=>x.id!==el.dataset.id);save();render();toast('Silindi')},true),
+  markSent:el=>{for(const e of monthExp(el.dataset.ym))e.status='gonderildi';save();render()},
+  newMove:el=>moveForm(null,el.dataset.type),
+  editMove:el=>{const m=S.moves.find(x=>x.id===el.dataset.id);if(m)moveForm(m)},
+  saveMove:el=>{const amt=parseAmt($('#mAmt').value),date=$('#mDate').value;
+    if(!date){toast('Tarih seç');return}if(!(amt>0)){toast('Geçerli bir tutar gir');return}
+    const o={type:el.dataset.type,date,amount:amt,note:$('#mNote').value.trim()};
+    if(el.dataset.id)Object.assign(S.moves.find(x=>x.id===el.dataset.id),o);else{o.id=uid();S.moves.push(o)}
+    save();closeSheet();render();
+    if(S.opening.date&&date<=S.opening.date)toast('Not: Tarih açılış bakiyesinden önce, bakiyeye eklenmedi');else toast('Kaydedildi')},
+  delMove:el=>askConfirm('Bu hareket silinsin mi?','Sil',()=>{S.moves=S.moves.filter(x=>x.id!==el.dataset.id);save();render()},true),
+  editOpening:()=>openingForm(),
+  saveOpening:()=>{let a=parseAmt($('#oAmt').value);if(!(a>=0)){toast('Geçerli bir tutar gir');return}
+    if($('#oDir .on').dataset.v==='alacak')a=-a;S.opening={amount:a,date:$('#oDate').value,note:$('#oNote').value.trim()};save();closeSheet();render()},
+  saveSettings:()=>{document.querySelectorAll('[data-set]').forEach(i=>{const k=i.dataset.set;if(k==='gunluk'){const n=parseAmt(i.value);if(n>=0)S.settings.gunluk=n}else S.settings[k]=i.value.trim()});save();render();toast('Ayarlar kaydedildi')},
+  xMonth:el=>{const ym=el.dataset.ym,B=new XL.Book();sheetTakvim(B,ym);deliver(B.build(),ymName(ym)+'.xlsx',XLSX_MIME,el.dataset.how)},
+  xYear:el=>{const y=el.dataset.y,B=new XL.Book();sheetYear(B,+y);deliver(B.build(),y+' Seyahat Takvimi.xlsx',XLSX_MIME,'share')},
+  xForm:el=>{const ym=el.dataset.ym,B=new XL.Book();sheetForm(B,ym);sheetLedger(B);deliver(B.build(),ymName(ym)+' Masraf Formu.xlsx',XLSX_MIME,el.dataset.how)},
+  xLedger:()=>{const B=new XL.Book();sheetLedger(B);deliver(B.build(),'Hesap Ozeti '+trDate(todayK())+'.xlsx',XLSX_MIME,'share')},
+  txtMonth:el=>shareText(monthText(el.dataset.ym)),
+  backup:()=>deliver(fflate.strToU8(JSON.stringify(S,null,1)),'SeyahatTakip-yedek-'+todayK()+'.json','application/json','share'),
+  backupSave:()=>deliver(fflate.strToU8(JSON.stringify(S,null,1)),'SeyahatTakip-yedek-'+todayK()+'.json','application/json','save'),
+  restore:()=>{const i=$('#importFile');i.value='';i.click()},
+  guncelle:()=>{if(window.Android&&Android.guncellemeKontrol){Android.guncellemeKontrol(true);toast('Kontrol ediliyor…')}else toast('Bu özellik telefondaki uygulamada çalışır')},
+  yenile:()=>{if(window.Android&&Android.yenile)Android.yenile();else location.reload()},
+  apkKur:()=>{if(window.Android&&Android.apkKur){Android.apkKur();toast('Yeni sürüm indiriliyor…')}},
+  updKapat:()=>{$('#updBar').innerHTML=''},
+  reset:()=>askConfirm('Tüm takvim, masraf ve bakiye kayıtları silinecek. Önce yedek almanı öneririm.','Hepsini sil',()=>{S=normalize({settings:S.settings});save();render();toast('Veriler silindi')},true),
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=ACT[el.dataset.act];if(f){e.preventDefault();f(el,e)}});
+document.addEventListener('change',e=>{const el=e.target;
+  if(el.dataset.chg==='rate'){const n=parseAmt(el.value);if(n>=0){if(n===+S.settings.gunluk)delete S.rates[ui.ym];else S.rates[ui.ym]=n;save();render()}else toast('Geçerli bir tutar gir')}});
+$('#importFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d||!d.v||!d.travel)throw new Error('Bu bir Seyahat Takip yedeği değil');
+    askConfirm('Mevcut veriler yedekteki verilerle değiştirilecek.','Geri yükle',()=>{S=normalize(d);save();render();toast('Yedek geri yüklendi')})}catch(err){toast('Yedek okunamadı: '+err.message)}};
+  rd.readAsText(f)});
+window.onGuncelleme=function(o){try{
+  if(o.tur==='ekran')$('#updBar').innerHTML=`<div class="upd"><b>Yeni sürüm hazır · ${esc(o.ad)}${o.notlar?'<br><span style="font-weight:400">'+esc(o.notlar)+'</span>':''}</b><button data-act="yenile">Yenile</button></div>`;
+  else if(o.tur==='apk')$('#updBar').innerHTML=`<div class="upd"><b>Yeni uygulama sürümü var · ${esc(o.ad)}${o.notlar?'<br><span style="font-weight:400">'+esc(o.notlar)+'</span>':''}</b><button data-act="apkKur">İndir ve kur</button></div>`;
+  else if(o.tur==='yok')toast('Uygulama güncel ('+UI_AD+')');
+  else if(o.tur==='hata')toast('Güncelleme kontrol edilemedi: '+(o.mesaj||''));
+}catch(e){}};
+render();
+try{if(window.Android&&Android.hazir)Android.hazir(UI_KOD)}catch(e){}
+</script>
+</body>
+</html>
