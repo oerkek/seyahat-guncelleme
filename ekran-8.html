@@ -138,7 +138,7 @@ label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:10px 
 <script>
 "use strict";
 const SEED={};
-const UI_KOD=7,UI_AD='1.6';
+const UI_KOD=8,UI_AD='1.7';
 const MONTHS=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const DAYS=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 const TYPES=[
@@ -803,6 +803,7 @@ window.onGuncelleme=function(o){try{
 S=migrate(S);
 render();
 try{if(window.Android&&Android.hazir)Android.hazir(UI_KOD)}catch(e){}
+try{if(window.Android&&Android.surum){const v=JSON.parse(Android.surum());if(v.indirilen>UI_KOD)onGuncelleme({tur:'ekran',ad:'yeni sürüm indirildi',notlar:'Açmak için Yenile\'ye bas'})}}catch(e){}
 </script>
 </body>
 </html>
