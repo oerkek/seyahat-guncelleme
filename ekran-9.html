@@ -138,7 +138,7 @@ label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:10px 
 <script>
 "use strict";
 const SEED={};
-const UI_KOD=8,UI_AD='1.7';
+const UI_KOD=9,UI_AD='1.8';
 const MONTHS=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const DAYS=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 const TYPES=[
@@ -360,13 +360,21 @@ function vBal(){
   <div style="margin:0 12px"><button class="btn ghost" data-act="editOpening">Açılış bakiyesini düzenle</button><button class="btn ghost" data-act="xLedger">📊 Hesap dökümünü Excel paylaş</button></div>
   <div class="card"><h3>Hareketler</h3>${rows||'<div class="empty">Henüz hareket yok.</div>'}</div>`}
 
-function vSet(){const s=S.settings;
+function profilForm(){const s=S.settings;
   const f=(k,l,ph='')=>`<label>${l}</label><input data-set="${k}" value="${esc(s[k])}" placeholder="${esc(ph)}">`;
-  return`<div class="card"><h3>Kişisel bilgiler (forma yazılır)</h3>
+  openSheet(`<h2>Profil</h2><div class="mut">Bu bilgiler masraf formuna ve takvim çıktısına yazılır.</div>
    ${f('name','Ad Soyad')}${f('sicil','Sicil No')}${f('gorev','Görevi')}${f('plaka','Araç plakası')}${f('guzergah','Gidilen yer / yerler (varsayılan)')}${f('sebep','Seyahat / harcama sebebi (varsayılan)')}${f('takvimBaslik','Takvim başlığı ({YIL} yerine yıl yazılır)','SSH MÜDÜRLÜĞÜ {YIL} YILI BÖLGE TEKNİK SORUMLUSU SEYAHAT TAKVİMİ')}
    <label>Varsayılan günlük harcırah (TL)</label><input data-set="gunluk" inputmode="decimal" value="${fmt(s.gunluk)}">
    <div class="mut" style="margin-top:6px">Bir ayın tutarını değiştirmek için Takvim ekranındaki "Günlük harcırah" kutusunu kullan; sadece o ay değişir.</div>
-   <button class="btn" data-act="saveSettings">Kaydet</button></div>
+   <button class="btn" data-act="saveSettings">Kaydet</button><button class="btn sec" data-act="closeSheet">Vazgeç</button>`)}
+function vSet(){const s=S.settings;
+  const ini=(s.name||'?').split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toLocaleUpperCase('tr-TR');
+  return`<div class="card" data-act="profil" style="display:flex;align-items:center;gap:14px">
+   <div style="width:56px;height:56px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700;flex:none">${esc(ini)}</div>
+   <div style="flex:1;min-width:0"><div style="font-size:17px;font-weight:700">${esc(s.name||'Profilini doldur')}</div>
+    <div class="mut">${esc([s.gorev,s.plaka].filter(Boolean).join(' · ')||'Ad, görev, plaka…')}</div>
+    <div class="mut">Harcırah ${fmt(s.gunluk)} TL/gün</div></div>
+   <div style="font-size:24px;color:var(--mut)">›</div></div>
   <div class="card"><h3>Yedekleme</h3>
    <div class="mut">Uygulama verisi telefonda saklanır. Uygulamayı silmeden önce ya da ara ara yedek al.</div>
    <button class="btn sec" data-act="backup">📤 Yedek al (paylaş)</button>
@@ -758,7 +766,8 @@ const ACT={
   editOpening:()=>openingForm(),
   saveOpening:()=>{let a=parseAmt($('#oAmt').value);if(!(a>=0)){toast('Geçerli bir tutar gir');return}
     if($('#oDir .on').dataset.v==='alacak')a=-a;S.opening={amount:a,date:$('#oDate').value,note:$('#oNote').value.trim()};save();closeSheet();render()},
-  saveSettings:()=>{document.querySelectorAll('[data-set]').forEach(i=>{const k=i.dataset.set;if(k==='gunluk'){const n=parseAmt(i.value);if(n>=0)S.settings.gunluk=n}else S.settings[k]=i.value.trim()});save();render();toast('Ayarlar kaydedildi')},
+  saveSettings:()=>{document.querySelectorAll('[data-set]').forEach(i=>{const k=i.dataset.set;if(k==='gunluk'){const n=parseAmt(i.value);if(n>=0)S.settings.gunluk=n}else S.settings[k]=i.value.trim()});save();closeSheet();render();toast('Profil kaydedildi')},
+  profil:()=>profilForm(),
   xMonth:el=>{const ym=el.dataset.ym,B=new XL.Book();sheetTakvim(B,ym);deliver(B.build(),ymName(ym)+'.xlsx',XLSX_MIME,el.dataset.how)},
   xYear:el=>{const y=el.dataset.y,B=new XL.Book();sheetYear(B,+y);deliver(B.build(),y+' Seyahat Takvimi.xlsx',XLSX_MIME,'share')},
   xForm:el=>{const ym=el.dataset.ym,B=new XL.Book();sheetForm(B,ym);sheetLedger(B);deliver(B.build(),ymName(ym)+' Masraf Formu.xlsx',XLSX_MIME,el.dataset.how)},
